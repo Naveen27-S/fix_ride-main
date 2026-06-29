@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Page Transition Showcase</title>
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ── DESIGN SYSTEM & CSS VARIABLES ────────────────────────── */
+    :root {
+      --bg-dark: #090a0f;
+      --bg-card: rgba(17, 19, 31, 0.7);
+      --bg-card-hover: rgba(26, 29, 46, 0.85);
+      --primary: #ff5e3a;
+      --primary-glow: rgba(255, 94, 58, 0.3);
+      --secondary: #8b5cf6;
+      --secondary-glow: rgba(139, 92, 246, 0.3);
+      --accent: #10b981;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.15);
+      --font-main: 'Plus Jakarta Sans', sans-serif;
+      --font-heading: 'Space Grotesk', sans-serif;
+      --transition-speed: 0.5s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(255, 94, 58, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    /* ── LAYOUT ────────────────────────────────────────────── */
+    header {
+      padding: 2rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.5rem;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--primary);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--primary);
+    }
+
+    main {
+      flex: 1;
+      padding: 3rem 5%;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 3rem;
+    }
+
+    @media (max-width: 968px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+    }
+
+    /* ── CONTROLS SIDEBAR ───────────────────────────────────── */
+    .controls-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      backdrop-filter: blur(20px);
+      height: fit-content;
+      position: sticky;
+      top: 120px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .panel-title {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .control-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .control-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      display: block;
+      font-weight: 600;
+    }
+
+    .btn-select {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      color: var(--text-main);
+      font-family: var(--font-main);
+      font-size: 0.95rem;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.3s;
+      margin-bottom: 0.5rem;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-select:hover, .btn-select.active {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--primary);
+      box-shadow: 0 0 15px var(--primary-glow);
+    }
+
+    .btn-select.active::after {
+      content: '✓';
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .slider {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ── TRANSTION VIEWPORT (DEMO AREA) ────────────────────── */
+    .showcase-area {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .viewport {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      height: 480px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Animated Page Container */
+    .page-container {
+      position: absolute;
+      inset: 0;
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border-radius: 24px;
+    }
+
+    /* Page Variations Style */
+    .page-1 {
+      background: radial-gradient(circle at center, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
+    }
+
+    .page-2 {
+      background: radial-gradient(circle at center, rgba(255, 94, 58, 0.15) 0%, transparent 70%);
+    }
+
+    .page-3 {
+      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+    }
+
+    .page-badge {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+    }
+
+    .page-title {
+      font-family: var(--font-heading);
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .page-desc {
+      color: var(--text-muted);
+      max-width: 480px;
+      margin-bottom: 2rem;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      border: none;
+      padding: 0.85rem 2rem;
+      border-radius: 12px;
+      font-family: var(--font-main);
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 15px var(--primary-glow);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px var(--primary-glow), 0 0 10px rgba(139, 92, 246, 0.4);
+    }
+
+    .action-btn:active {
+      transform: translateY(-1px);
+    }
+
+    /* ── ANIMATIONS DEFINITION ───────────────────────────────── */
+    
+    /* 1. FADE ANIMATION */
+    .fade-exit {
+      opacity: 1;
+      transition: opacity var(--transition-speed) ease-in-out;
+    }
+    .fade-exit-active {
+      opacity: 0;
+    }
+    .fade-enter {
+      opacity: 0;
+      transition: opacity var(--transition-speed) ease-in-out;
+    }
+    .fade-enter-active {
+      opacity: 1;
+    }
+
+    /* 2. SLIDE LEFT/RIGHT ANIMATION */
+    .slide-exit-to-left {
+      transform: translateX(0);
+      opacity: 1;
+      transition: transform var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1), opacity var(--transition-speed) ease-in-out;
+    }
+    .slide-exit-to-left-active {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    .slide-enter-from-right {
+      transform: translateX(100%);
+      opacity: 0;
+      transition: transform var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1), opacity var(--transition-speed) ease-in-out;
+    }
+    .slide-enter-from-right-active {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .slide-exit-to-right {
+      transform: translateX(0);
+      opacity: 1;
+      transition: transform var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1), opacity var(--transition-speed) ease-in-out;
+    }
+    .slide-exit-to-right-active {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    .slide-enter-from-left {
+      transform: translateX(-100%);
+      opacity: 0;
+      transition: transform var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1), opacity var(--transition-speed) ease-in-out;
+    }
+    .slide-enter-from-left-active {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    /* 3. SCALE & FADE ANIMATION */
+    .scale-exit {
+      transform: scale(1);
+      opacity: 1;
+      transition: transform var(--transition-speed) cubic-bezier(0.34, 1.56, 0.64, 1), opacity var(--transition-speed) ease-in-out;
+    }
+    .scale-exit-active {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+    .scale-enter {
+      transform: scale(1.1);
+      opacity: 0;
+      transition: transform var(--transition-speed) cubic-bezier(0.34, 1.56, 0.64, 1), opacity var(--transition-speed) ease-in-out;
+    }
+    .scale-enter-active {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    /* 4. RADIAL RIPPLE WIPE (CLIP PATH) */
+    .ripple-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      z-index: 50;
+      clip-path: circle(0% at 50% 50%);
+      pointer-events: none;
+    }
+    
+    .ripple-overlay.active-out {
+      animation: rippleOut var(--transition-speed) cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    }
+    
+    .ripple-overlay.active-in {
+      animation: rippleIn var(--transition-speed) cubic-bezier(0.77, 0, 0.175, 1) forwards;
+    }
+
+    @keyframes rippleOut {
+      0% {
+        clip-path: circle(0% at var(--ripple-x, 50%) var(--ripple-y, 50%));
+      }
+      100% {
+        clip-path: circle(150% at var(--ripple-x, 50%) var(--ripple-y, 50%));
+      }
+    }
+
+    @keyframes rippleIn {
+      0% {
+        clip-path: circle(150% at var(--ripple-x, 50%) var(--ripple-y, 50%));
+        opacity: 1;
+      }
+      100% {
+        clip-path: circle(150% at var(--ripple-x, 50%) var(--ripple-y, 50%));
+        opacity: 0;
+      }
+    }
+
+    /* ── CODE VIEWER AREA ───────────────────────────────────── */
+    .code-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .tabs-header {
+      display: flex;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 0.5rem 0.5rem 1rem 0.5rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover, .tab-btn.active {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    .code-container {
+      position: relative;
+    }
+
+    pre {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 1.5rem;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #34d399;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: var(--font-main);
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--primary);
+    }
+
+    .highlight-comment { color: #6b7280; }
+    .highlight-tag { color: #f43f5e; }
+    .highlight-attr { color: #fb923c; }
+    .highlight-val { color: #38bdf8; }
+    .highlight-selector { color: #a78bfa; }
+    .highlight-prop { color: #fb7185; }
+    .highlight-keyword { color: #f472b6; }
+
+  </style>
+</head>
+<body>
+
+  <!-- Top Header Navigation -->
+  <header>
+    <div class="logo">
+      <div class="logo-dot"></div>
+      Page Transitions
+    </div>
+    <div style="font-size: 0.9rem; color: var(--text-muted);">
+      Interactive Sandbox Demo
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main>
+    
+    <!-- Left Configuration Sidebar -->
+    <aside class="controls-panel">
+      <div class="panel-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        Configuration
+      </div>
+
+      <!-- Animation Type Selector -->
+      <div class="control-group">
+        <span class="control-label">Transition Style</span>
+        <button class="btn-select active" data-type="fade">Smooth Fade</button>
+        <button class="btn-select" data-type="slide">Horizontal Slide</button>
+        <button class="btn-select" data-type="scale">Zoom & Scale</button>
+        <button class="btn-select" data-type="ripple">Radial Ripple</button>
+      </div>
+
+      <!-- Animation Duration Slider -->
+      <div class="control-group">
+        <span class="control-label" id="speed-label">Duration: 0.5s</span>
+        <div class="slider-container">
+          <input type="range" class="slider" id="speed-slider" min="200" max="1500" step="50" value="500">
+        </div>
+      </div>
+
+      <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; border-top: 1px solid var(--border); padding-top: 1rem;">
+        <strong>Tip:</strong> Click the buttons inside the demonstration box to trigger a simulated page change with the selected transition.
+      </div>
+    </aside>
+
+    <!-- Right Side Sandbox & Code Area -->
+    <section class="showcase-area">
+      
+      <!-- Interactive Sandbox Viewport -->
+      <div class="viewport" id="viewport">
+        <!-- Radial Wipe Overlay (only visible on ripple mode) -->
+        <div class="ripple-overlay" id="rippleOverlay"></div>
+
+        <!-- Page 1 (Initial Page) -->
+        <div class="page-container page-1" id="page-1">
+          <span class="page-badge">Interactive Dashboard</span>
+          <h2 class="page-title">Welcome to Page One</h2>
+          <p class="page-desc">
+            This is the starting landing experience. Seamless page transitions provide web apps with a premium, app-like native feel.
+          </p>
+          <button class="action-btn" onclick="navigateTo(2, event)">
+            Go to Page Two
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </button>
+        </div>
+
+        <!-- Page 2 (Hidden Initially) -->
+        <div class="page-container page-2" id="page-2" style="display: none;">
+          <span class="page-badge">Analytics Center</span>
+          <h2 class="page-title">Explore Page Two</h2>
+          <p class="page-desc">
+            Look at this content slide or fade gracefully. In modern interfaces, micro-animations keep users visually anchored and context-aware.
+          </p>
+          <button class="action-btn" onclick="navigateTo(3, event)">
+            Proceed to Page Three
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </button>
+        </div>
+
+        <!-- Page 3 (Hidden Initially) -->
+        <div class="page-container page-3" id="page-3" style="display: none;">
+          <span class="page-badge">Settings & Config</span>
+          <h2 class="page-title">Complete Page Three</h2>
+          <p class="page-desc">
+            You reached the final screen. From here, you can loop back to the first page to test other premium transition styles.
+          </p>
+          <button class="action-btn" onclick="navigateTo(1, event)">
+            Start Over
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Code Inspector & Copy Panel -->
+      <div class="code-panel">
+        <div class="panel-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          Implementation Code
+        </div>
+
+        <div class="tabs-header">
+          <button class="tab-btn active" data-tab="html">HTML</button>
+          <button class="tab-btn" data-tab="css">CSS Variables & Styles</button>
+          <button class="tab-btn" data-tab="js">JavaScript Logic</button>
+          <button class="tab-btn" data-tab="django">Django Integration</button>
+        </div>
+
+        <div class="code-container">
+          <button class="copy-btn" onclick="copyCode()">Copy Code</button>
+          <pre><code id="code-box">Loading code content...</code></pre>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ── JAVASCRIPT ANIMATION ROUTER AND SIMULATION ──────────── -->
+  <script>
+    // Current Active State
+    let currentPageIndex = 1;
+    let activeTransitionStyle = 'fade';
+    let animationSpeedMs = 500;
+
+    // UI Elements
+    const viewport = document.getElementById('viewport');
+    const rippleOverlay = document.getElementById('rippleOverlay');
+    const speedSlider = document.getElementById('speed-slider');
+    const speedLabel = document.getElementById('speed-label');
+    const styleButtons = document.querySelectorAll('.btn-select');
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const codeBox = document.getElementById('code-box');
+
+    // Page Transition Controller
+    function navigateTo(targetPageIndex, event) {
+      if (currentPageIndex === targetPageIndex) return;
+
+      const currentPage = document.getElementById(`page-${currentPageIndex}`);
+      const targetPage = document.getElementById(`page-${targetPageIndex}`);
+
+      // Handle Radial Ripple Effect specially using Clip-Path
+      if (activeTransitionStyle === 'ripple') {
+        const rect = viewport.getBoundingClientRect();
+        
+        // Find click coordinates relative to viewport
+        let clickX = rect.width / 2;
+        let clickY = rect.height / 2;
+        if (event && event.clientX && event.clientY) {
+          clickX = event.clientX - rect.left;
+          clickY = event.clientY - rect.top;
+        }
+
+        // Set custom coordinates on overlay CSS variables
+        rippleOverlay.style.setProperty('--ripple-x', `${clickX}px`);
+        rippleOverlay.style.setProperty('--ripple-y', `${clickY}px`);
+        
+        // Step 1: Wipe Out
+        rippleOverlay.classList.remove('active-in');
+        rippleOverlay.classList.add('active-out');
+        
+        setTimeout(() => {
+          // Switch page content mid-wipe
+          currentPage.style.display = 'none';
+          targetPage.style.display = 'flex';
+          
+          // Step 2: Wipe In
+          rippleOverlay.classList.remove('active-out');
+          rippleOverlay.classList.add('active-in');
+          currentPageIndex = targetPageIndex;
+        }, animationSpeedMs);
+
+        return;
+      }
+
+      // Traditional transition styles (Fade, Slide, Scale)
+      let exitClasses = [];
+      let enterClasses = [];
+
+      if (activeTransitionStyle === 'fade') {
+        exitClasses = ['fade-exit', 'fade-exit-active'];
+        enterClasses = ['fade-enter', 'fade-enter-active'];
+      } else if (activeTransitionStyle === 'slide') {
+        // Slide left or right based on forward/backward navigation
+        const isForward = targetPageIndex > currentPageIndex || (currentPageIndex === 3 && targetPageIndex === 1);
+        exitClasses = isForward ? ['slide-exit-to-left', 'slide-exit-to-left-active'] : ['slide-exit-to-right', 'slide-exit-to-right-active'];
+        enterClasses = isForward ? ['slide-enter-from-right', 'slide-enter-from-right-active'] : ['slide-enter-from-left', 'slide-enter-from-left-active'];
+      } else if (activeTransitionStyle === 'scale') {
+        exitClasses = ['scale-exit', 'scale-exit-active'];
+        enterClasses = ['scale-enter', 'scale-enter-active'];
+      }
+
+      // Add exit start classes to current page
+      currentPage.classList.add(exitClasses[0]);
+      
+      // Force repaint to make transition work
+      currentPage.offsetWidth;
+
+      // Start the exit animation
+      currentPage.classList.add(exitClasses[1]);
+
+      // Prepare target page to enter
+      targetPage.style.display = 'flex';
+      targetPage.classList.add(enterClasses[0]);
+      targetPage.offsetWidth; // Force repaint
+
+      // When exiting finishes
+      setTimeout(() => {
+        currentPage.style.display = 'none';
+        currentPage.classList.remove(...exitClasses);
+        
+        // Execute enter transition
+        targetPage.classList.add(enterClasses[1]);
+        
+        setTimeout(() => {
+          targetPage.classList.remove(...enterClasses);
+          currentPageIndex = targetPageIndex;
+        }, animationSpeedMs);
+      }, animationSpeedMs * 0.8); // slight overlap for smoothness
+    }
+
+    // Update animation speed
+    speedSlider.addEventListener('input', (e) => {
+      const val = e.target.value;
+      animationSpeedMs = parseInt(val);
+      speedLabel.textContent = `Duration: ${(animationSpeedMs / 1000).toFixed(2)}s`;
+      document.documentElement.style.setProperty('--transition-speed', `${animationSpeedMs}ms`);
+    });
+
+    // Style Selector logic
+    styleButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        styleButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTransitionStyle = btn.dataset.type;
+        updateCodeBlock();
+      });
+    });
+
+    // Code Base Documentation Templates
+    const codeTemplates = {
+      html: `<!-- Standard HTML Structure for Transition Containers -->
+<div class="viewport">
+  <!-- Wipe Overlay (Required only for Radial Wipe Transitions) -->
+  <div class="ripple-overlay" id="rippleOverlay"></div>
+
+  <!-- Page 1 (Current View) -->
+  <div class="page-container page-active" id="page-home">
+    <h2>Welcome to Home</h2>
+    <p>Premium user interface animations.</p>
+    <button class="nav-trigger" onclick="transitionTo('/about')">Go to About</button>
+  </div>
+</div>`,
+      css: `/* CSS Variables and Styles for Transition Effects */
+:root {
+  --transition-speed: 500ms; /* Dynamic speed control */
+}
+
+.viewport {
+  position: relative;
+  overflow: hidden;
+  min-height: 400px;
+}
+
+.page-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 1. Fade Transition */
+.fade-exit { opacity: 1; }
+.fade-exit-active { opacity: 0; }
+.fade-enter { opacity: 0; }
+.fade-enter-active { opacity: 1; }
+
+/* 2. Scale & Zoom Transition */
+.scale-exit { transform: scale(1); opacity: 1; }
+.scale-exit-active { transform: scale(0.95); opacity: 0; }
+.scale-enter { transform: scale(1.05); opacity: 0; }
+.scale-enter-active { transform: scale(1); opacity: 1; }
+
+/* 3. Horizontal Slide Transition */
+.slide-exit-to-left-active { transform: translateX(-100%); opacity: 0; }
+.slide-enter-from-right { transform: translateX(100%); opacity: 0; }
+.slide-enter-from-right-active { transform: translateX(0); opacity: 1; }`,
+      js: `// Vanilla JavaScript page controller and router
+let animationDuration = 500; // ms
+
+function transitionToPage(currentPage, targetPage, transitionStyle = 'fade') {
+  let exitClasses = [\`\${transitionStyle}-exit\`, \`\${transitionStyle}-exit-active\`];
+  let enterClasses = [\`\${transitionStyle}-enter\`, \`\${transitionStyle}-enter-active\`];
+
+  // 1. Set exit status on current view
+  currentPage.classList.add(exitClasses[0]);
+  currentPage.offsetHeight; // Force DOM repaint
+  currentPage.classList.add(exitClasses[1]);
+
+  // 2. Prepare target view to enter
+  targetPage.style.display = 'block';
+  targetPage.classList.add(enterClasses[0]);
+  targetPage.offsetHeight; // Force repaint
+
+  // 3. Clean up classes and update view visibility
+  setTimeout(() => {
+    currentPage.style.display = 'none';
+    currentPage.classList.remove(...exitClasses);
+    
+    // Start entrance animation
+    targetPage.classList.add(enterClasses[1]);
+    
+    setTimeout(() => {
+      targetPage.classList.remove(...enterClasses);
+    }, animationDuration);
+  }, animationDuration * 0.8);
+}`,
+      django: `<!-- Django-wide smooth fade transitions for multi-page loads -->
+
+<!-- 1. Add this transition style to templates/base.html head -->
+<style>
+  body {
+    opacity: 0;
+    transition: opacity 0.4s ease-in-out;
+  }
+  body.page-loaded {
+    opacity: 1;
+  }
+  body.page-fading-out {
+    opacity: 0;
+  }
+</style>
+
+<!-- 2. Add this script at the bottom of templates/base.html -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Fade in body on load complete
+    document.body.classList.add('page-loaded');
+
+    // Intercept clicks on links for smooth page transitions
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a');
+      if (link && 
+          link.href && 
+          link.getAttribute('target') !== '_blank' && 
+          link.hostname === window.location.hostname &&
+          !link.hash &&
+          !link.href.startsWith('javascript:')) {
+        
+        event.preventDefault();
+        const targetUrl = link.href;
+        
+        // Trigger fade out
+        document.body.classList.add('page-fading-out');
+        
+        // Redirect to new page after transition completes
+        setTimeout(() => {
+          window.location.href = targetUrl;
+        }, 350); // match transition speed
+      }
+    });
+  });
+</script>`
+    };
+
+    // Update code block contents
+    function updateCodeBlock() {
+      const activeTab = document.querySelector('.tab-btn.active').dataset.tab;
+      let rawText = codeTemplates[activeTab];
+      
+      // Escape HTML tags for raw code presentation
+      let formattedText = rawText
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      
+      codeBox.innerHTML = formattedText;
+    }
+
+    // Tab buttons event listeners
+    tabButtons.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabButtons.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        updateCodeBlock();
+      });
+    });
+
+    // Copy to clipboard function
+    function copyCode() {
+      const activeTab = document.querySelector('.tab-btn.active').dataset.tab;
+      const rawText = codeTemplates[activeTab];
+      navigator.clipboard.writeText(rawText).then(() => {
+        const copyBtn = document.querySelector('.copy-btn');
+        copyBtn.textContent = 'Copied! ✓';
+        copyBtn.style.borderColor = 'var(--accent)';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy Code';
+          copyBtn.style.borderColor = 'var(--border)';
+        }, 2000);
+      });
+    }
+
+    // Initialize code boxes
+    updateCodeBlock();
+  </script>
+</body>
+</html>

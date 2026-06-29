@@ -27,6 +27,9 @@ def tow_dashboard(request):
 def sos_page(request):
     return render(request, 'sos.html')
 
+def transition_demo(request):
+    return render(request, 'transition_demo.html')
+
 
 urlpatterns = [
     path('', landing, name='landing'),
@@ -37,4 +40,5 @@ urlpatterns = [
     path('admin-panel/', admin_dashboard, name='admin-dashboard'),
     path('tow/dashboard/', tow_dashboard, name='tow-dashboard'),
     path('sos/', sos_page, name='sos'),
+    path('transition-demo/', transition_demo, name='transition-demo'),
 ]
