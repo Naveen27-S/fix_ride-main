@@ -1,9 +1,36 @@
+/* ═══════════════════════════════════════════════════════════
+   Fix_Ride - customer.js  (v4.0 - Modern GPS Map + Stable Zoom)
+   ═══════════════════════════════════════════════════════════ */
+
 let map = null, marker = null, providerMarker = null;
 let statusMap = null, statusMarker = null, statusProviderMarker = null;
 let activeBookingId = null, pollInterval = null;
 let trackInterval = null, selectedRating = 0;
 let bookingServiceType = 'mechanic'; // 'mechanic' | 'tow'
 let selectedChatBookingId = null;
+
+// ── Map State Management (prevents forced view resets) ─────
+let mapUserInteracting = false;
+let mapLastInteraction = 0;
+let statusMapUserInteracting = false;
+let statusMapLastInteraction = 0;
+let statusMapInitiallyPositioned = false;
+
+// Nearby mechanic markers on booking map
+let nearbyMarkers = [];
+let selectedMechanicId = null;
+
+// Map tile layers for dark/light mode (Carto Voyager for Light, Dark Matter for Dark)
+const TILE_LIGHT = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+const TILE_DARK = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const TILE_ATTR_LIGHT = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>';
+const TILE_ATTR_DARK = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>';
+
+let statusRoutePolylineGlow = null;
+let statusRoutePolylineMain = null;
+
+let mapTileLayer = null;
+let statusMapTileLayer = null;
 
 // ── Init ───────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
@@ -14,6 +41,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadActiveBooking();
   startPolling();
   loadChatList();
+  listenForThemeChanges();
 });
 
 // ── Service type selector ──────────────────────────────────
@@ -38,53 +66,460 @@ function selectServiceType(type) {
   loadNearby();
 }
 
-// ── Map ────────────────────────────────────────────────────
-function initMap() {
-  // Booking Map
-  map = L.map('map').setView([20.5937, 78.9629], 5);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap'
-  }).addTo(map);
-
-  // Status/Tracking Map
-  statusMap = L.map('statusMap').setView([20.5937, 78.9629], 5);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap'
-  }).addTo(statusMap);
+// ── Theme-aware tiles ──────────────────────────────────────
+function getCurrentTileUrl() {
+  const theme = document.documentElement.getAttribute('data-theme');
+  return theme === 'dark' ? TILE_DARK : TILE_LIGHT;
+}
+function getCurrentTileAttr() {
+  const theme = document.documentElement.getAttribute('data-theme');
+  return theme === 'dark' ? TILE_ATTR_DARK : TILE_ATTR_LIGHT;
+}
+function listenForThemeChanges() {
+  // Watch for theme toggle clicks
+  const observer = new MutationObserver(() => {
+    updateMapTiles();
+  });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}
+function updateMapTiles() {
+  const tileUrl = getCurrentTileUrl();
+  const tileAttr = getCurrentTileAttr();
+  if (mapTileLayer) {
+    mapTileLayer.setUrl(tileUrl);
+    mapTileLayer.options.attribution = tileAttr;
+  }
+  if (statusMapTileLayer) {
+    statusMapTileLayer.setUrl(tileUrl);
+    statusMapTileLayer.options.attribution = tileAttr;
+  }
 }
 
+// ── Map Initialization ─────────────────────────────────────
+function initMap() {
+  const tileUrl = getCurrentTileUrl();
+  const tileAttr = getCurrentTileAttr();
+
+  // Booking Map — disable default zoom control, enable interactions
+  map = L.map('map', {
+    zoomControl: false,
+    scrollWheelZoom: true,
+    touchZoom: true,
+    doubleClickZoom: true,
+    dragging: true,
+    zoomAnimation: true,
+    fadeAnimation: true,
+    markerZoomAnimation: true
+  }).setView([20.5937, 78.9629], 5);
+
+  mapTileLayer = L.tileLayer(tileUrl, { attribution: tileAttr }).addTo(map);
+
+  // Track user interactions on booking map
+  map.on('mousedown touchstart', () => { mapUserInteracting = true; });
+  map.on('mouseup touchend', () => {
+    mapUserInteracting = false;
+    mapLastInteraction = Date.now();
+  });
+  map.on('zoomstart', () => {
+    // Only mark as user interaction if it didn't come from programmatic zoom
+    if (!map._programmaticZoom) {
+      mapUserInteracting = true;
+    }
+  });
+  map.on('zoomend moveend', () => {
+    mapUserInteracting = false;
+    if (!map._programmaticZoom) {
+      mapLastInteraction = Date.now();
+    }
+    map._programmaticZoom = false;
+  });
+
+  // Status/Tracking Map
+  statusMap = L.map('statusMap', {
+    zoomControl: false,
+    scrollWheelZoom: true,
+    touchZoom: true,
+    doubleClickZoom: true,
+    dragging: true,
+    zoomAnimation: true,
+    fadeAnimation: true,
+    markerZoomAnimation: true
+  }).setView([20.5937, 78.9629], 5);
+
+  statusMapTileLayer = L.tileLayer(tileUrl, { attribution: tileAttr }).addTo(statusMap);
+
+  // Track user interactions on status map
+  statusMap.on('mousedown touchstart', () => { statusMapUserInteracting = true; });
+  statusMap.on('mouseup touchend', () => {
+    statusMapUserInteracting = false;
+    statusMapLastInteraction = Date.now();
+  });
+  statusMap.on('zoomstart', () => {
+    if (!statusMap._programmaticZoom) {
+      statusMapUserInteracting = true;
+    }
+  });
+  statusMap.on('zoomend moveend', () => {
+    statusMapUserInteracting = false;
+    if (!statusMap._programmaticZoom) {
+      statusMapLastInteraction = Date.now();
+    }
+    statusMap._programmaticZoom = false;
+  });
+}
+
+// ── Custom Zoom Controls ───────────────────────────────────
+function mapZoomIn() {
+  if (!map) return;
+  map._programmaticZoom = true;
+  map.zoomIn(1, { animate: true });
+}
+function mapZoomOut() {
+  if (!map) return;
+  map._programmaticZoom = true;
+  map.zoomOut(1, { animate: true });
+}
+function statusMapZoomIn() {
+  if (!statusMap) return;
+  statusMap._programmaticZoom = true;
+  statusMap.zoomIn(1, { animate: true });
+}
+function statusMapZoomOut() {
+  if (!statusMap) return;
+  statusMap._programmaticZoom = true;
+  statusMap.zoomOut(1, { animate: true });
+}
+
+// ── Recenter Functions ─────────────────────────────────────
+function recenterBookingMap() {
+  if (!map) return;
+  const lat = parseFloat(document.getElementById('customerLat').value);
+  const lng = parseFloat(document.getElementById('customerLng').value);
+  if (lat && lng) {
+    map._programmaticZoom = true;
+    map.setView([lat, lng], 15, { animate: true });
+    updateMapStatus('active', `📍 ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+  } else {
+    // Trigger GPS detection if no location set
+    detectLocation();
+  }
+}
+
+function recenterStatusMap() {
+  if (!statusMap) return;
+  statusMapInitiallyPositioned = false; // Force recenter on next poll
+  statusMapLastInteraction = 0;
+  // Trigger immediate recenter
+  const id = activeBookingId || localStorage.getItem('active_booking_id');
+  if (id) pollBookingStatus();
+}
+
+function recenterMapCompass(targetMap) {
+  const m = (targetMap === 'status') ? statusMap : map;
+  if (!m) return;
+  m._programmaticZoom = true;
+  m.panBy([0, 0], { animate: true });
+  showToast('Orientation reset', 'info');
+}
+
+// ── Search & Autocomplete Overlay ─────────────────────────
+let searchDebounceTimer = null;
+
+function handleMapSearchInput(query) {
+  const clearBtn = document.getElementById('mapSearchClear');
+  if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+
+  if (!query || query.trim().length < 3) {
+    hideMapSearchResults();
+    return;
+  }
+
+  searchDebounceTimer = setTimeout(async () => {
+    try {
+      const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5`);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      renderMapSearchResults(data);
+    } catch (err) {
+      console.warn('Geocode search error:', err);
+    }
+  }, 350);
+}
+
+function renderMapSearchResults(results) {
+  const container = document.getElementById('mapSearchResults');
+  if (!container) return;
+  if (!results.length) {
+    container.innerHTML = '<div class="map-search-item"><span class="item-icon">❓</span><span class="item-text">No locations found</span></div>';
+    container.classList.remove('hidden');
+    return;
+  }
+  container.innerHTML = results.map(item => `
+    <div class="map-search-item" onclick="selectMapSearchResult(${item.lat}, ${item.lon}, '${item.display_name.replace(/'/g, "\\'")}')">
+      <span class="item-icon">📍</span>
+      <span class="item-text" title="${item.display_name}">${item.display_name}</span>
+    </div>
+  `).join('');
+  container.classList.remove('hidden');
+}
+
+function selectMapSearchResult(lat, lng, name) {
+  const latNum = parseFloat(lat);
+  const lngNum = parseFloat(lng);
+
+  document.getElementById('mapSearchInput').value = name;
+  document.getElementById('customerAddress').value = name;
+  document.getElementById('customerLat').value = latNum;
+  document.getElementById('customerLng').value = lngNum;
+  document.getElementById('locationStatus').textContent = `✅ Location set: ${latNum.toFixed(4)}, ${lngNum.toFixed(4)}`;
+
+  hideMapSearchResults();
+
+  if (map) {
+    map._programmaticZoom = true;
+    map.setView([latNum, lngNum], 15, { animate: true });
+    if (marker) {
+      marker.setLatLng([latNum, lngNum]);
+    } else {
+      marker = L.marker([latNum, lngNum], { icon: createUserMarkerIcon() }).addTo(map).bindPopup('<strong>📍 Selected Location</strong>');
+    }
+    updateMapStatus('active', `📍 ${name.split(',')[0]}`);
+  }
+  loadNearby();
+}
+
+function showMapSearchResults() {
+  const input = document.getElementById('mapSearchInput');
+  if (input && input.value.trim().length >= 3) {
+    handleMapSearchInput(input.value);
+  }
+}
+
+function hideMapSearchResults() {
+  const container = document.getElementById('mapSearchResults');
+  if (container) container.classList.add('hidden');
+}
+
+function clearMapSearch() {
+  const input = document.getElementById('mapSearchInput');
+  if (input) input.value = '';
+  const clearBtn = document.getElementById('mapSearchClear');
+  if (clearBtn) clearBtn.classList.add('hidden');
+  hideMapSearchResults();
+}
+
+// ── User Location Marker (custom pulsing blue dot) ────────
+function createUserMarkerIcon() {
+  return L.divIcon({
+    html: `<div class="user-marker">
+             <div class="user-marker-ring"></div>
+             <div class="user-marker-dot"></div>
+           </div>`,
+    className: '',
+    iconSize: [24, 24],
+    iconAnchor: [12, 12]
+  });
+}
+
+// ── Mechanic Marker Icon (SVG Pin with Status Dot) ────────
+function createMechanicMarkerIcon(emoji, isTow, isSelected, isAvailable) {
+  const isOnline = isAvailable !== false;
+  const statusClass = isOnline ? 'available' : 'busy';
+  const pinColor = isTow ? '#6366f1' : '#f97316';
+  const selectedClass = isSelected ? 'selected' : '';
+
+  const svgHtml = `
+    <div class="mechanic-pin-marker ${selectedClass}">
+      <svg class="mechanic-pin-svg" viewBox="0 0 40 48">
+        <path d="M20 0C8.954 0 0 8.954 0 20c0 14.545 18.2 26.963 19.124 27.587a1.5 1.5 0 0 0 1.752 0C21.8 46.963 40 34.545 40 20 40 8.954 31.046 0 20 0z" fill="${pinColor}" />
+        <circle cx="20" cy="19" r="14" fill="#ffffff" />
+        <text x="20" y="24" font-size="14" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+      </svg>
+      <div class="mechanic-pin-status-dot ${statusClass}" title="${isOnline ? 'Available' : 'Busy'}"></div>
+    </div>
+  `;
+
+  return L.divIcon({
+    html: svgHtml,
+    className: '',
+    iconSize: [40, 48],
+    iconAnchor: [20, 48],
+    popupAnchor: [0, -48]
+  });
+}
+
+// ── Floating Mechanic Info Card / Mobile Bottom Sheet ─────
+function showMechanicInfoOverlay(m, emoji, label) {
+  const overlay = document.getElementById('mechanicInfoOverlay');
+  const container = document.getElementById('mechanicInfoCardContent');
+  if (!overlay || !container) return;
+
+  const name = m.user?.first_name ? `${m.user.first_name} ${m.user.last_name}` : m.user?.username || label;
+  const rating = m.average_rating ? `⭐ ${parseFloat(m.average_rating).toFixed(1)}` : '⭐ New';
+  const dist = m.distance_km ? `${m.distance_km} km` : 'Near you';
+  const eta = m.distance_km ? `~${Math.max(3, Math.round(m.distance_km * 3))} min` : '~5 min';
+  const isOnline = m.is_available !== false;
+  const badgeClass = isOnline ? 'badge-online' : 'badge-offline';
+  const badgeText = isOnline ? '🟢 Available' : '⚪ Busy';
+
+  container.innerHTML = `
+    <div class="mechanic-info-card">
+      <div class="mechanic-info-header">
+        <div class="mechanic-info-avatar">${emoji}</div>
+        <div>
+          <div class="mechanic-info-title">${name}</div>
+          <div class="mechanic-info-subtitle">${m.skills || 'General Repairs'}</div>
+          <span class="mechanic-info-badge ${badgeClass}">${badgeText}</span>
+        </div>
+      </div>
+      <div class="mechanic-info-stats">
+        <div class="mechanic-info-stat-item">
+          <div class="mechanic-info-stat-val">${dist}</div>
+          <div class="mechanic-info-stat-lbl">Distance</div>
+        </div>
+        <div class="mechanic-info-stat-item">
+          <div class="mechanic-info-stat-val">${eta}</div>
+          <div class="mechanic-info-stat-lbl">Est. Arrival</div>
+        </div>
+        <div class="mechanic-info-stat-item">
+          <div class="mechanic-info-stat-val">${rating}</div>
+          <div class="mechanic-info-stat-lbl">Rating</div>
+        </div>
+      </div>
+      <button type="button" class="mechanic-info-btn" onclick="event.stopPropagation();viewProfileAndBook(${m.user?.id})">
+        ⚡ Request ${label}
+      </button>
+    </div>
+  `;
+  overlay.classList.remove('hidden');
+}
+
+function closeMechanicCard() {
+  const overlay = document.getElementById('mechanicInfoOverlay');
+  if (overlay) overlay.classList.add('hidden');
+  selectedMechanicId = null;
+}
+
+// ── Map Status Bar Updates ─────────────────────────────────
+function updateMapStatus(dotState, text) {
+  const dot = document.getElementById('mapStatusDot');
+  const txt = document.getElementById('mapStatusText');
+  if (dot) {
+    dot.className = 'status-dot';
+    if (dotState) dot.classList.add(dotState);
+  }
+  if (txt) txt.textContent = text;
+}
+
+function updateStatusMapStatus(dotState, text) {
+  const dot = document.getElementById('statusMapDot');
+  const txt = document.getElementById('statusMapStatusText');
+  if (dot) {
+    dot.className = 'status-dot';
+    if (dotState) dot.classList.add(dotState);
+  }
+  if (txt) txt.textContent = text;
+}
+
+// ── Check if user recently interacted (10s cooldown) ──────
+function isUserExploring(lastInteractionTime) {
+  return (Date.now() - lastInteractionTime) < 10000;
+}
+
+// ── Detect Location ────────────────────────────────────────
 function detectLocation() {
   const btn = document.getElementById('gpsBtn');
+  const locBtn = document.getElementById('mapMyLocation');
   btn.textContent = '⏳ Locating...';
   btn.disabled = true;
+  if (locBtn) locBtn.classList.add('locating');
+  updateMapStatus('searching', 'Detecting your location...');
+
   if (!navigator.geolocation) {
     showToast('Geolocation not supported', 'error');
     btn.textContent = '📍 GPS'; btn.disabled = false;
+    if (locBtn) locBtn.classList.remove('locating');
+    updateMapStatus('', 'Geolocation not supported');
     return;
   }
+
   navigator.geolocation.getCurrentPosition(pos => {
     const { latitude: lat, longitude: lng } = pos.coords;
     document.getElementById('customerLat').value = lat;
     document.getElementById('customerLng').value = lng;
     document.getElementById('locationStatus').textContent = `✅ Location detected: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-    map.setView([lat, lng], 15);
-    if (marker) marker.remove();
-    // Customer = pulsing blue circle
-    marker = L.circleMarker([lat, lng], {
-      radius: 10, color: '#2563eb', fillColor: '#3b82f6',
-      fillOpacity: 0.8, weight: 3
-    }).addTo(map).bindPopup('📍 Your Location').openPopup();
+
+    // Set view programmatically (won't trigger the cooldown)
+    map._programmaticZoom = true;
+    map.setView([lat, lng], 15, { animate: true });
+
+    // Create or reuse user marker
+    if (marker) {
+      marker.setLatLng([lat, lng]);
+    } else {
+      marker = L.marker([lat, lng], { icon: createUserMarkerIcon() })
+        .addTo(map)
+        .bindPopup('<strong>📍 Your Location</strong>')
+        .openPopup();
+    }
+
     btn.textContent = '📍 GPS'; btn.disabled = false;
+    if (locBtn) locBtn.classList.remove('locating');
+    updateMapStatus('active', `📍 ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
     showToast('Location detected!', 'success');
-    
-    // Update status map background if it exists
-    if (statusMap) statusMap.setView([lat, lng], 13);
+
+    // Update status map background if it exists (programmatic, not forced)
+    if (statusMap && !isUserExploring(statusMapLastInteraction)) {
+      statusMap._programmaticZoom = true;
+      statusMap.setView([lat, lng], 13, { animate: true });
+    }
 
     loadNearby();
   }, () => {
     showToast('Could not get location. Please enter your address.', 'error');
     btn.textContent = '📍 GPS'; btn.disabled = false;
+    if (locBtn) locBtn.classList.remove('locating');
+    updateMapStatus('', 'Location unavailable – enter address');
   });
+}
+
+// ── Mechanic Popup HTML Builder ────────────────────────────
+function buildMechanicPopupHTML(m, icon, label) {
+  const name = m.user?.first_name ? `${m.user.first_name} ${m.user.last_name}` : m.user?.username || label;
+  const rating = m.average_rating ? `⭐ ${parseFloat(m.average_rating).toFixed(1)}` : '⭐ New';
+  const dist = m.distance_km ? `${m.distance_km} km` : '—';
+  const eta = m.distance_km ? `~${Math.max(3, Math.round(m.distance_km * 3))} min` : '—';
+
+  return `<div class="mechanic-map-popup">
+    <div class="popup-header">
+      <div class="popup-avatar">${icon}</div>
+      <div>
+        <div class="popup-name">${name}</div>
+        <div class="popup-role">${label} · ${m.skills || 'General'}</div>
+      </div>
+    </div>
+    <div class="popup-stats">
+      <div class="popup-stat">
+        <div class="popup-stat-value">${dist}</div>
+        <div class="popup-stat-label">Distance</div>
+      </div>
+      <div class="popup-stat">
+        <div class="popup-stat-value">${eta}</div>
+        <div class="popup-stat-label">Est. Arrival</div>
+      </div>
+      <div class="popup-stat">
+        <div class="popup-stat-value">${rating}</div>
+        <div class="popup-stat-label">Rating</div>
+      </div>
+      <div class="popup-stat">
+        <div class="popup-stat-value">${m.experience_years || 0}yr</div>
+        <div class="popup-stat-label">Experience</div>
+      </div>
+    </div>
+    <button class="popup-action" onclick="event.stopPropagation();showProviderProfile(${JSON.stringify(m).replace(/"/g, '&quot;')})">View Profile</button>
+  </div>`;
 }
 
 // ── Booking ────────────────────────────────────────────────
@@ -114,13 +549,16 @@ async function submitBooking(e) {
     activeBookingId = data.booking.id;
     localStorage.setItem('active_booking_id', activeBookingId);
     localStorage.setItem('active_booking_type', bookingServiceType);
+    statusMapInitiallyPositioned = false; // Reset for fresh tracking
     updateBookingDisplay(data.booking);
     updateProviderLiveLocation(data.booking);
     loadBookings();
     showSection('status');
     document.getElementById('bookingForm').reset();
     document.getElementById('locationStatus').textContent = '';
-    if (marker) marker.remove();
+    if (marker) { marker.remove(); marker = null; }
+    clearNearbyMarkers();
+    updateMapStatus('', 'Tap 📍 GPS to detect location');
   } else if (r) {
     const err = await r.json();
     showToast(JSON.stringify(err), 'error');
@@ -132,7 +570,7 @@ async function submitBooking(e) {
 // ── Polling ────────────────────────────────────────────────
 function startPolling() {
   if (pollInterval) clearInterval(pollInterval);
-  pollInterval = setInterval(pollBookingStatus, 1500); // Near-instant tracking (1.5s)
+  pollInterval = setInterval(pollBookingStatus, 1500);
 }
 
 async function pollBookingStatus() {
@@ -147,13 +585,14 @@ async function pollBookingStatus() {
       clearInterval(pollInterval);
       clearInterval(trackInterval);
       if (providerMarker) { providerMarker.remove(); providerMarker = null; }
+      if (statusRoutePolylineMain) { statusRoutePolylineMain.remove(); statusRoutePolylineMain = null; }
+      if (statusRoutePolylineGlow) { statusRoutePolylineGlow.remove(); statusRoutePolylineGlow = null; }
       if (booking.status === 'completed') {
         document.getElementById('rateBtn')?.classList.remove('hidden');
         if (!localStorage.getItem('paid_' + id)) {
           openPaymentModal(booking);
         }
       } else {
-        // For cancelled or rejected, immediately clear the tracker
         const msg = (booking.status === 'rejected') ? 'Booking was rejected by the provider' : 'Booking was cancelled';
         showToast(msg, 'info');
 
@@ -164,6 +603,10 @@ async function pollBookingStatus() {
         document.getElementById('assignedMechanicCard').classList.add('hidden');
         document.getElementById('bookingStatusBadge').className = 'badge badge-pending';
         document.getElementById('bookingStatusBadge').textContent = 'No Booking';
+
+        // Hide status map container
+        const statusMapContainer = document.getElementById('statusMapContainer');
+        if (statusMapContainer) statusMapContainer.style.display = 'none';
       }
     }
   }
@@ -181,53 +624,102 @@ async function loadActiveBooking() {
   }
 }
 
-// ── Live location tracking of provider ───────────────────
+// ── Live location tracking of provider (FIXED — no forced resets) ──
 function updateProviderLiveLocation(booking) {
   if (!statusMap) return;
   const providerLat = booking.mechanic_lat;
   const providerLng = booking.mechanic_lng;
 
-  // Show map if we have any relevant info
-  const mapEl = document.getElementById('statusMap');
-  if (mapEl) { mapEl.style.display = 'block'; statusMap.invalidateSize(); }
+  // Show map container if we have any relevant info
+  const containerEl = document.getElementById('statusMapContainer');
+  if (containerEl) {
+    containerEl.style.display = 'block';
+    statusMap.invalidateSize();
+  }
 
-  // Customer marker on status map
+  // Customer marker on status map — REUSE instead of recreate
   const custLat = parseFloat(document.getElementById('customerLat')?.value || booking.customer_lat);
   const custLng = parseFloat(document.getElementById('customerLng')?.value || booking.customer_lng);
 
   if (custLat && custLng) {
-    if (statusMarker) statusMarker.remove();
-    statusMarker = L.circleMarker([custLat, custLng], {
-      radius: 12, color: '#1d4ed8', fillColor: '#3b82f6',
-      fillOpacity: 0.85, weight: 3
-    }).addTo(statusMap).bindPopup('Your Location');
+    if (statusMarker) {
+      statusMarker.setLatLng([custLat, custLng]);
+    } else {
+      statusMarker = L.marker([custLat, custLng], { icon: createUserMarkerIcon() })
+        .addTo(statusMap)
+        .bindPopup('<strong>📍 Your Location</strong>');
+    }
   }
 
   if (!providerLat || !providerLng) {
-    // If no provider yet, just show customer
-    if (custLat && custLng) statusMap.setView([custLat, custLng], 14);
+    // If no provider yet, only set view on first positioning
+    if (custLat && custLng && !statusMapInitiallyPositioned) {
+      statusMap._programmaticZoom = true;
+      statusMap.setView([custLat, custLng], 14, { animate: true });
+      statusMapInitiallyPositioned = true;
+    }
+    updateStatusMapStatus('searching', 'Waiting for provider location...');
     return;
   }
 
-  const icon = (booking.service_type === 'tow')
-    ? L.divIcon({ html: '<div style="font-size:1.6rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.4))">🚛</div>', className: '', iconSize: [32, 32], iconAnchor: [16, 16] })
-    : L.divIcon({ html: '<div style="font-size:1.6rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.4))">🔧</div>', className: '', iconSize: [32, 32], iconAnchor: [16, 16] });
+  // Provider marker — REUSE instead of recreate
+  const providerEmoji = (booking.service_type === 'tow') ? '🚛' : '🔧';
+  const icon = L.divIcon({
+    html: `<div style="font-size:1.8rem;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.4));text-align:center;">${providerEmoji}</div>`,
+    className: '',
+    iconSize: [36, 36],
+    iconAnchor: [18, 18]
+  });
 
   if (statusProviderMarker) {
+    // Just update position — no recreation!
     statusProviderMarker.setLatLng([providerLat, providerLng]);
   } else {
     statusProviderMarker = L.marker([providerLat, providerLng], { icon }).addTo(statusMap);
   }
 
   const name = booking.mechanic?.user?.username || (booking.service_type === 'tow' ? 'Tow Driver' : 'Mechanic');
-  statusProviderMarker.bindPopup(`📍 ${name} (Live)`);
+  statusProviderMarker.bindPopup(`<strong>📍 ${name}</strong><br>Live tracking`);
 
-  // Fit both markers in view
-  if (custLat && custLng) {
-    const bounds = L.latLngBounds([[providerLat, providerLng], [custLat, custLng]]);
-    statusMap.fitBounds(bounds, { padding: [50, 50] });
-  } else {
-    statusMap.setView([providerLat, providerLng], 14);
+  // Update status bar
+  updateStatusMapStatus('active', `🔧 ${name} is ${booking.status.replace('_', ' ')}`);
+
+  // Update Live Route Polyline between customer and provider
+  if (custLat && custLng && providerLat && providerLng) {
+    const routePoints = [[custLat, custLng], [providerLat, providerLng]];
+    if (statusRoutePolylineMain) {
+      statusRoutePolylineMain.setLatLngs(routePoints);
+      if (statusRoutePolylineGlow) statusRoutePolylineGlow.setLatLngs(routePoints);
+    } else {
+      statusRoutePolylineGlow = L.polyline(routePoints, {
+        color: '#2563eb',
+        weight: 8,
+        opacity: 0.3,
+        lineCap: 'round'
+      }).addTo(statusMap);
+
+      statusRoutePolylineMain = L.polyline(routePoints, {
+        color: '#3b82f6',
+        weight: 4,
+        opacity: 0.95,
+        dashArray: '8, 8',
+        lineCap: 'round'
+      }).addTo(statusMap);
+    }
+  }
+
+  // Fit bounds ONLY on first position or when user explicitly recenters
+  // Never override when user is exploring the map
+  if (!statusMapInitiallyPositioned) {
+    if (custLat && custLng) {
+      const bounds = L.latLngBounds([[providerLat, providerLng], [custLat, custLng]]);
+      statusMap._programmaticZoom = true;
+      statusMap.fitBounds(bounds, { padding: [50, 50], animate: true });
+    } else {
+      statusMap._programmaticZoom = true;
+      statusMap.setView([providerLat, providerLng], 14, { animate: true });
+    }
+    statusMapInitiallyPositioned = true;
   }
 }
 
@@ -255,14 +747,12 @@ function updateBookingDisplay(booking) {
   const activeStatuses = ['pending', 'accepted', 'en_route', 'arrived', 'in_progress'];
   
   if (!activeStatuses.includes(booking.status) && booking.status !== 'completed') {
-    // If not active and not completed (meaning cancelled or rejected), collapse UI
     if (infoEl) infoEl.style.display = 'block';
     if (timeline) timeline.style.display = 'none';
     if (activeBadge) activeBadge.classList.add('hidden');
     if (mechCard) mechCard.classList.add('hidden');
     if (cancelArea) cancelArea.classList.add('hidden');
     
-    // Clear local storage so user can re-book
     localStorage.removeItem('active_booking_id');
     localStorage.removeItem('active_booking_type');
     activeBookingId = null;
@@ -271,6 +761,10 @@ function updateBookingDisplay(booking) {
       statusBadgeEl.className = 'badge badge-pending'; 
       statusBadgeEl.textContent = 'No Booking';
     }
+
+    // Hide status map container
+    const statusMapContainer = document.getElementById('statusMapContainer');
+    if (statusMapContainer) statusMapContainer.style.display = 'none';
     return;
   }
 
@@ -304,6 +798,13 @@ function updateBookingDisplay(booking) {
   }
 }
 
+// ── Clear nearby markers ───────────────────────────────────
+function clearNearbyMarkers() {
+  nearbyMarkers.forEach(m => m.remove());
+  nearbyMarkers = [];
+  selectedMechanicId = null;
+}
+
 // ── Nearby Providers ───────────────────────────────────────
 async function loadNearby() {
   const lat = document.getElementById('customerLat')?.value;
@@ -321,20 +822,50 @@ async function loadNearby() {
   if (!list) return;
 
   const providers = data.mechanics || data.tow_operators || [];
-  const icon = bookingServiceType === 'tow' ? '🚛' : '🔧';
+  const emoji = bookingServiceType === 'tow' ? '🚛' : '🔧';
   const label = bookingServiceType === 'tow' ? 'Tow Driver' : 'Mechanic';
+  const isTow = bookingServiceType === 'tow';
+
+  // Clear old map markers
+  clearNearbyMarkers();
 
   if (!providers.length) {
     list.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;text-align:center;padding:2rem;">No ${label}s available nearby right now.</p>`;
+    updateMapStatus('', `No ${label}s found nearby`);
     return;
   }
+
+  // Update map status
+  updateMapStatus('active', `${providers.length} ${label}${providers.length > 1 ? 's' : ''} nearby`);
+
+  // Add mechanic markers to booking map
+  providers.forEach(m => {
+    if (m.latitude && m.longitude) {
+      const isSelected = selectedMechanicId === m.user?.id;
+      const markerIcon = createMechanicMarkerIcon(emoji, isTow, isSelected, m.is_available);
+      const mk = L.marker([m.latitude, m.longitude], { icon: markerIcon })
+        .addTo(map)
+        .bindPopup(buildMechanicPopupHTML(m, emoji, label), { maxWidth: 300 });
+
+      // On click, highlight this mechanic and reveal the floating info card overlay
+      mk.on('click', () => {
+        selectedMechanicId = m.user?.id;
+        refreshNearbyMarkerStyles(providers, emoji, isTow, label);
+        showMechanicInfoOverlay(m, emoji, label);
+      });
+
+      nearbyMarkers.push(mk);
+    }
+  });
+
+  // Build the list panel
   list.innerHTML = providers.map(m => {
     const name = m.user?.first_name ? `${m.user.first_name} ${m.user.last_name}` : m.user?.username || label;
     const rating = m.average_rating ? `⭐ ${parseFloat(m.average_rating).toFixed(1)}` : '⭐ New';
     const skills = m.skills || 'General Service';
     const exp = m.experience_years ? `${m.experience_years}yr exp` : '';
     return `<div class="mechanic-card" style="cursor:pointer;" onclick="showProviderProfile(${JSON.stringify(m).replace(/"/g, '&quot;')})">
-      <div class="mechanic-avatar">${icon}</div>
+      <div class="mechanic-avatar">${emoji}</div>
       <div class="mechanic-info">
         <div class="mechanic-name">${name}</div>
         <div class="mechanic-skills">${skills} ${exp ? '·' : ''} ${exp}</div>
@@ -345,6 +876,16 @@ async function loadNearby() {
       </div>
     </div>`;
   }).join('');
+}
+
+// ── Refresh marker styles (highlight selected) ─────────────
+function refreshNearbyMarkerStyles(providers, emoji, isTow, label) {
+  nearbyMarkers.forEach((mk, i) => {
+    if (providers[i]) {
+      const isSelected = selectedMechanicId === providers[i].user?.id;
+      mk.setIcon(createMechanicMarkerIcon(emoji, isTow, isSelected, providers[i].is_available));
+    }
+  });
 }
 
 // ── Provider profile modal ─────────────────────────────────
@@ -408,6 +949,7 @@ async function viewProfileAndBook(userId) {
 
 // ── Universal Messenger ─────────────────────────────────────
 let chatPollInterval = null;
+let lastMessageCount = 0;
 
 function stopChatPolling() {
   if (chatPollInterval) clearInterval(chatPollInterval);
@@ -416,7 +958,7 @@ function stopChatPolling() {
 
 function startChatPolling() {
   stopChatPolling();
-  chatPollInterval = setInterval(loadMessages, 1500); // Near-instant chat updates
+  chatPollInterval = setInterval(loadMessages, 1500);
 }
 
 async function loadChatList() {
@@ -432,11 +974,9 @@ async function loadChatList() {
     return;
   }
   
-  // Group by Provider User ID to avoid duplicate people
   const uniqueProviders = {};
   assigned.forEach(b => {
     const pId = b.mechanic.user.id;
-    // Keep the most recent booking for the chat
     if (!uniqueProviders[pId] || new Date(b.created_at) > new Date(uniqueProviders[pId].created_at)) {
       uniqueProviders[pId] = b;
     }
@@ -466,7 +1006,7 @@ async function loadChatList() {
 
 function selectChat(id, pname, role, status) {
   selectedChatBookingId = id;
-  lastMessageCount = 0; // Reset for new chat
+  lastMessageCount = 0;
   document.getElementById('chatActiveHeader').textContent = `${pname} (${role})`;
   document.getElementById('chatActiveStatus').innerHTML = `Booking #${id} · Status: ${statusBadge(status)}`;
   
@@ -475,10 +1015,8 @@ function selectChat(id, pname, role, status) {
   inp.disabled = false;
   btn.disabled = false;
   
-  // Reload the left pane to show active state
   loadChatList();
   
-  // Load messages & start polling
   const container = document.getElementById('chatMessages');
   container.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:2rem;">Loading messages...</div>';
   loadMessages();
@@ -495,7 +1033,6 @@ async function loadMessages() {
   const container = document.getElementById('chatMessages');
   if (!container) return;
 
-  // Optimized render
   if (messages.length === lastMessageCount && container.innerHTML.trim() !== '' && !container.innerHTML.includes('Loading messages')) return;
   lastMessageCount = messages.length;
 
@@ -553,14 +1090,14 @@ async function cancelBooking() {
     localStorage.removeItem('active_booking_id');
     localStorage.removeItem('active_booking_type');
     activeBookingId = null;
+    statusMapInitiallyPositioned = false;
     if (providerMarker) { providerMarker.remove(); providerMarker = null; }
     if (statusMarker) { statusMarker.remove(); statusMarker = null; }
     if (statusProviderMarker) { statusProviderMarker.remove(); statusProviderMarker = null; }
-    const statusMapEl = document.getElementById('statusMap');
-    if (statusMapEl) statusMapEl.style.display = 'none';
+    const statusMapContainer = document.getElementById('statusMapContainer');
+    if (statusMapContainer) statusMapContainer.style.display = 'none';
     loadBookings();
     
-    // Hide tracking UI components
     document.getElementById('activeBookingInfo').style.display = 'block';
     document.getElementById('statusTimeline').style.display = 'none';
     document.getElementById('cancelBookingArea')?.classList.add('hidden');
@@ -573,6 +1110,7 @@ async function cancelBooking() {
 function trackBooking(id) {
   activeBookingId = id;
   localStorage.setItem('active_booking_id', id);
+  statusMapInitiallyPositioned = false;
   showSection('status');
   pollBookingStatus();
 }
@@ -668,7 +1206,6 @@ async function submitReview() {
     showToast('Review submitted! Thank you!', 'success');
     closeReviewModal();
     
-    // Clear the active tracking and let it disappear from the Active Job page
     localStorage.removeItem('active_booking_id');
     localStorage.removeItem('active_booking_type');
     activeBookingId = null;

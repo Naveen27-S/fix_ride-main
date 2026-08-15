@@ -1,0 +1,229 @@
+<svg viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Main badge gradient (deep navy to dark blue) -->
+    <radialGradient id="fa_bg" cx="0.3" cy="0.25" r="0.85">
+      <stop offset="0" stop-color="#1E3A5F"/>
+      <stop offset="0.6" stop-color="#0F2341"/>
+      <stop offset="1" stop-color="#091428"/>
+    </radialGradient>
+
+    <!-- Orange accent ring -->
+    <linearGradient id="fa_ring" x1="28" y1="28" x2="228" y2="228" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F97316"/>
+      <stop offset="0.5" stop-color="#FB923C"/>
+      <stop offset="1" stop-color="#EA580C"/>
+    </linearGradient>
+
+    <!-- Bot face gradient -->
+    <linearGradient id="fa_face" x1="90" y1="68" x2="166" y2="170" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E2E8F0"/>
+      <stop offset="1" stop-color="#94A3B8"/>
+    </linearGradient>
+
+    <!-- Visor gradient (cyan to purple) -->
+    <linearGradient id="fa_visor" x1="92" y1="108" x2="164" y2="108" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#06B6D4"/>
+      <stop offset="0.5" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+
+    <!-- Core energy gradient -->
+    <radialGradient id="fa_core" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#F97316"/>
+      <stop offset="0.6" stop-color="#EA580C"/>
+      <stop offset="1" stop-color="#F97316" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Eye glow filter -->
+    <filter id="fa_glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Outer glow for ring -->
+    <filter id="fa_ringGlow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Neural circuit pattern -->
+    <pattern id="fa_circuit" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#22D3EE" opacity="0.15"/>
+      <line x1="12" y1="12" x2="24" y2="12" stroke="#22D3EE" stroke-width="0.5" opacity="0.08"/>
+      <line x1="12" y1="12" x2="12" y2="24" stroke="#22D3EE" stroke-width="0.5" opacity="0.08"/>
+    </pattern>
+  </defs>
+
+  <style>
+    /* Smooth floating animation */
+    .fa-float { animation: fa_float 3.8s ease-in-out infinite; }
+    /* Eye pulse */
+    .fa-eye-pulse { animation: fa_eyePulse 2.2s ease-in-out infinite; }
+    /* Core breathing glow */
+    .fa-core-glow { animation: fa_coreGlow 2.8s ease-in-out infinite; }
+    /* Orbiting particles */
+    .fa-orbit1 { transform-origin: 128px 128px; animation: fa_orbit 8s linear infinite; }
+    .fa-orbit2 { transform-origin: 128px 128px; animation: fa_orbit 8s linear infinite reverse; }
+    /* Sparkle */
+    .fa-sparkle { transform-box: fill-box; transform-origin: center; animation: fa_sparkle 3s ease-in-out infinite; }
+    .fa-sparkle2 { transform-box: fill-box; transform-origin: center; animation: fa_sparkle 3s ease-in-out infinite 1.5s; }
+    /* Ring rotation */
+    .fa-ring-spin { transform-origin: 128px 128px; animation: fa_orbit 25s linear infinite; }
+    /* Antenna signal */
+    .fa-signal { animation: fa_signal 2s ease-out infinite; }
+    .fa-signal2 { animation: fa_signal 2s ease-out infinite 0.6s; }
+    /* Wrench subtle rotate */
+    .fa-wrench { transform-box: fill-box; transform-origin: center; animation: fa_wrenchBob 4s ease-in-out infinite; }
+
+    @keyframes fa_float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes fa_eyePulse {
+      0%, 100% { opacity: 1; filter: brightness(1); }
+      50% { opacity: 0.6; filter: brightness(1.4); }
+    }
+    @keyframes fa_coreGlow {
+      0%, 100% { opacity: 0.8; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    @keyframes fa_orbit {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fa_sparkle {
+      0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+      50% { opacity: 0.3; transform: scale(0.5) rotate(30deg); }
+    }
+    @keyframes fa_signal {
+      0% { opacity: 0.8; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.6); }
+    }
+    @keyframes fa_wrenchBob {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(8deg); }
+      75% { transform: rotate(-5deg); }
+    }
+  </style>
+
+  <!-- ===== Deep navy background badge ===== -->
+  <circle cx="128" cy="128" r="120" fill="url(#fa_bg)"/>
+
+  <!-- Circuit pattern overlay -->
+  <circle cx="128" cy="128" r="118" fill="url(#fa_circuit)"/>
+
+  <!-- ===== Outer glowing orange ring ===== -->
+  <g filter="url(#fa_ringGlow)">
+    <circle cx="128" cy="128" r="116" fill="none" stroke="url(#fa_ring)" stroke-width="3.5"/>
+  </g>
+
+  <!-- ===== Rotating dashed tech ring ===== -->
+  <circle class="fa-ring-spin" cx="128" cy="128" r="106" fill="none"
+          stroke="#22D3EE" stroke-opacity="0.2" stroke-width="1.5"
+          stroke-dasharray="4 14" stroke-linecap="round"/>
+
+  <!-- ===== Orbiting particles ===== -->
+  <g class="fa-orbit1">
+    <circle cx="128" cy="20" r="4" fill="#F97316" opacity="0.9"/>
+    <circle cx="128" cy="20" r="2" fill="#FBBF24"/>
+  </g>
+  <g class="fa-orbit2">
+    <circle cx="128" cy="236" r="3.5" fill="#22D3EE" opacity="0.7"/>
+    <circle cx="128" cy="236" r="1.5" fill="#FFFFFF"/>
+  </g>
+
+  <!-- ===== Sparkle stars ===== -->
+  <path class="fa-sparkle"
+        d="M204 42 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z"
+        fill="#FBBF24" fill-opacity="0.95"/>
+  <path class="fa-sparkle2"
+        d="M48 196 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z"
+        fill="#22D3EE" fill-opacity="0.8"/>
+
+  <!-- ===== Bot character (floating) ===== -->
+  <g class="fa-float">
+
+    <!-- === Antenna === -->
+    <line x1="128" y1="62" x2="128" y2="48" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+    <!-- Antenna tip -->
+    <circle cx="128" cy="44" r="5" fill="#22D3EE"/>
+    <!-- Signal waves from antenna -->
+    <circle class="fa-signal" cx="128" cy="44" r="8" fill="none" stroke="#22D3EE" stroke-width="1.5" opacity="0.6"/>
+    <circle class="fa-signal2" cx="128" cy="44" r="8" fill="none" stroke="#22D3EE" stroke-width="1" opacity="0.4"/>
+
+    <!-- === Head shape (rounded hexagonal / shield shape) === -->
+    <!-- Shadow -->
+    <path d="M128 63 L168 80 L172 132 L148 168 L108 168 L84 132 L88 80 Z"
+          fill="#000000" fill-opacity="0.15" transform="translate(2,3)"/>
+    <!-- Main head -->
+    <path d="M128 63 L168 80 L172 132 L148 168 L108 168 L84 132 L88 80 Z"
+          fill="url(#fa_face)" stroke="#CBD5E1" stroke-width="1"/>
+
+    <!-- Inner face plate (darker inset) -->
+    <path d="M128 72 L160 86 L163 130 L144 158 L112 158 L93 130 L96 86 Z"
+          fill="#1E293B" opacity="0.85"/>
+
+    <!-- === Headset band === -->
+    <path d="M78 110 Q78 55 128 55 Q178 55 178 110"
+          fill="none" stroke="#F97316" stroke-width="4.5" stroke-linecap="round" opacity="0.9"/>
+
+    <!-- Left ear piece -->
+    <rect x="68" y="102" width="14" height="24" rx="5" fill="#F97316"/>
+    <rect x="70" y="106" width="10" height="16" rx="3" fill="#EA580C"/>
+    <!-- Mic arm -->
+    <path d="M75 126 Q62 148 78 160" fill="none" stroke="#F97316" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="80" cy="162" r="4" fill="#F97316"/>
+    <circle cx="80" cy="162" r="2" fill="#FBBF24"/>
+
+    <!-- Right ear piece -->
+    <rect x="174" y="102" width="14" height="24" rx="5" fill="#F97316"/>
+    <rect x="176" y="106" width="10" height="16" rx="3" fill="#EA580C"/>
+
+    <!-- === Visor (eye strip) === -->
+    <rect x="98" y="98" width="60" height="24" rx="12" fill="url(#fa_visor)" opacity="0.85"/>
+
+    <!-- Left eye -->
+    <g filter="url(#fa_glow)">
+      <circle class="fa-eye-pulse" cx="116" cy="110" r="6" fill="#FFFFFF"/>
+      <circle cx="116" cy="110" r="3" fill="#06B6D4"/>
+    </g>
+    <!-- Right eye -->
+    <g filter="url(#fa_glow)">
+      <circle class="fa-eye-pulse" cx="140" cy="110" r="6" fill="#FFFFFF"/>
+      <circle cx="140" cy="110" r="3" fill="#8B5CF6"/>
+    </g>
+
+    <!-- === Mouth area: horizontal LED bars === -->
+    <rect x="112" y="132" width="32" height="3" rx="1.5" fill="#22D3EE" opacity="0.6"/>
+    <rect x="116" y="138" width="24" height="2.5" rx="1.25" fill="#22D3EE" opacity="0.4"/>
+    <rect x="120" y="143" width="16" height="2" rx="1" fill="#22D3EE" opacity="0.25"/>
+
+    <!-- === Chest / core area with wrench icon === -->
+    <!-- Core glow -->
+    <g class="fa-core-glow">
+      <circle cx="128" cy="184" r="16" fill="url(#fa_core)" opacity="0.7"/>
+    </g>
+
+    <!-- Mini wrench icon in the core -->
+    <g class="fa-wrench" transform="translate(118,176) scale(0.08)">
+      <path d="M165 84C158 77 147 75 139 80L100 119C102 123 101 129 97 133C92 137 85 137 80 133C75 128 75 120 80 115C84 111 89 110 93 113L132 74C137 65 135 54 128 46C118 37 102 37 93 46C83 56 83 72 93 82L61 114C59 115 59 119 61 121L89 149C91 150 94 150 96 149L128 117C137 127 153 127 163 117C173 107 173 91 166 84Z"
+            fill="#F97316"/>
+    </g>
+
+    <!-- Circuit lines on chest -->
+    <line x1="110" y1="175" x2="118" y2="184" stroke="#22D3EE" stroke-width="1" opacity="0.3"/>
+    <line x1="146" y1="175" x2="138" y2="184" stroke="#22D3EE" stroke-width="1" opacity="0.3"/>
+    <line x1="128" y1="196" x2="128" y2="204" stroke="#22D3EE" stroke-width="1" opacity="0.2"/>
+  </g>
+
+  <!-- ===== Ambient dots ===== -->
+  <circle cx="38" cy="100" r="2" fill="#F97316" opacity="0.4"/>
+  <circle cx="218" cy="170" r="2" fill="#22D3EE" opacity="0.4"/>
+  <circle cx="58" cy="200" r="1.5" fill="#FFFFFF" opacity="0.25"/>
+  <circle cx="198" cy="60" r="1.5" fill="#FBBF24" opacity="0.35"/>
+</svg>

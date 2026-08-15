@@ -109,7 +109,56 @@
               <input type="hidden" id="customerLng" value="">
               <div id="locationStatus" style="font-size:0.8rem;color:var(--text-muted);"></div>
             </div>
-            <div id="map" style="margin-bottom:1rem;height:200px;border-radius:12px;overflow:hidden;"></div>
+            <div class="map-container" style="margin-bottom:1rem;">
+              <!-- Floating Map Search / Location Bar -->
+              <div class="map-search-bar" id="mapSearchBar">
+                <div class="search-input-wrapper">
+                  <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                  <input type="text" id="mapSearchInput" placeholder="Search location or destination..." autocomplete="off" oninput="handleMapSearchInput(this.value)" onfocus="showMapSearchResults()">
+                  <button type="button" class="search-clear-btn hidden" id="mapSearchClear" onclick="clearMapSearch()" title="Clear">
+                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  </button>
+                </div>
+                <div class="map-search-results hidden" id="mapSearchResults"></div>
+              </div>
+
+              <!-- Status bar -->
+              <div class="map-status-bar" id="mapStatusBar">
+                <span class="status-dot" id="mapStatusDot"></span>
+                <span id="mapStatusText">Tap 📍 GPS to detect location</span>
+              </div>
+
+              <!-- Floating Map Controls -->
+              <div class="map-controls">
+                <div class="map-controls-stack">
+                  <button type="button" class="map-btn" id="btnMapZoomIn" title="Zoom In" onclick="mapZoomIn()">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  </button>
+                  <div class="zoom-divider"></div>
+                  <button type="button" class="map-btn" id="btnMapZoomOut" title="Zoom Out" onclick="mapZoomOut()">
+                    <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  </button>
+                </div>
+                <button type="button" class="map-btn compass-btn" id="btnMapCompass" title="Reset Orientation" onclick="recenterMapCompass('booking')">
+                  <svg viewBox="0 0 24 24"><polygon points="12 2 19 21 12 17 5 21 12 2"></polygon></svg>
+                </button>
+              </div>
+
+              <!-- Map surface -->
+              <div id="map" class="map-surface"></div>
+
+              <!-- My Location button -->
+              <button type="button" class="map-location-btn" id="mapMyLocation" title="Re-center on My Location" onclick="recenterBookingMap()">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg>
+              </button>
+
+              <!-- Floating Mechanic Info Card / Mobile Bottom Sheet Overlay -->
+              <div class="mechanic-info-overlay hidden" id="mechanicInfoOverlay">
+                <div class="sheet-handle"></div>
+                <button type="button" class="info-card-close" onclick="closeMechanicCard()" title="Close">✕</button>
+                <div id="mechanicInfoCardContent"></div>
+              </div>
+            </div>
             <button type="submit" class="btn btn-primary btn-block btn-lg" id="bookBtn">
               🔧 Find Nearest Mechanic
             </button>
@@ -139,7 +188,34 @@
             <div class="timeline-step" id="step-in_progress"><div class="timeline-dot">🔧</div><div class="timeline-label">Working</div></div>
             <div class="timeline-step" id="step-completed"><div class="timeline-dot">🎉</div><div class="timeline-label">Completed</div></div>
           </div>
-          <div id="statusMap" style="height:350px; border-radius:12px; margin: 0 1.5rem 1.5rem; display:none; overflow:hidden;"></div>
+          <div class="map-container" id="statusMapContainer" style="margin: 0 1.5rem 1.5rem; display:none;">
+              <!-- Status bar -->
+              <div class="map-status-bar" id="statusMapStatusBar">
+                <span class="status-dot searching" id="statusMapDot"></span>
+                <span id="statusMapStatusText">Tracking provider...</span>
+              </div>
+              <!-- Zoom & compass controls -->
+              <div class="map-controls">
+                <div class="map-controls-stack">
+                  <button type="button" class="map-btn" title="Zoom In" onclick="statusMapZoomIn()">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  </button>
+                  <div class="zoom-divider"></div>
+                  <button type="button" class="map-btn" title="Zoom Out" onclick="statusMapZoomOut()">
+                    <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  </button>
+                </div>
+                <button type="button" class="map-btn compass-btn" title="Reset Orientation" onclick="recenterMapCompass('status')">
+                  <svg viewBox="0 0 24 24"><polygon points="12 2 19 21 12 17 5 21 12 2"></polygon></svg>
+                </button>
+              </div>
+              <!-- Map surface -->
+              <div id="statusMap" class="map-surface"></div>
+              <!-- Re-center button -->
+              <button type="button" class="map-location-btn" title="Re-center on locations" onclick="recenterStatusMap()">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg>
+              </button>
+            </div>
           <div id="cancelBookingArea" style="padding:1.5rem; border-top:1px solid var(--border); text-align:center;" class="hidden">
             <p style="margin-bottom:1rem; font-size:0.85rem; color:var(--text-muted);">Change of plans? You can cancel before the provider arrives.</p>
             <button class="btn btn-secondary btn-sm" onclick="cancelBooking()">🔴 Cancel Booking</button>
@@ -329,5 +405,5 @@
   </div>
 </div>
 
-<script src="{% static 'js/customer.js' %}?v=3.0"></script>
+<script src="{% static 'js/customer.js' %}?v=4.0"></script>
 {% endblock %}

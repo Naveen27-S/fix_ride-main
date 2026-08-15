@@ -142,41 +142,381 @@ function showSection(name) {
   }, 100);
 }
 
-// ── Chatbot Widget ──────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════
+//  Multilingual Voice Chatbot
+// ═══════════════════════════════════════════════════════════
+
+// Supported languages: native display names, speech-recognition codes,
+// and a localized greeting shown in the initial bubble.
+const CHAT_LANGS = { en: 'English', ta: 'தமிழ்', hi: 'हिन्दी', te: 'తెలుగు' };
+const DISPLAY_NAMES = { en: 'English', ta: 'Tamil', hi: 'Hindi', te: 'Telugu' };
+const STT_LANGS  = { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', te: 'te-IN' };
+const GREETINGS = {
+  en: "👋 Hi! I'm your Fix Ride assistant. Type help to see what I can do!",
+  ta: "👋 வணக்கம்! நான் உங்கள் Fix Ride உதவியாளர். என்னால் என்ன செய்ய முடியும் என்பதற்கு help என்று தட்டச்சு செய்யுங்கள்!",
+  hi: "👋 नमस्ते! मैं आपका Fix Ride सहायक हूं। मैं क्या कर सकता हूं यह जानने के लिए help टाइप करें!",
+  te: "👋 నమస్కారం! నేను మీ Fix Ride అసిస్టెంట్ను. నేను ఏమి చేయగలనో తెలుసుకోవడానికి help టైప్ చేయండి!"
+};
+
+// The language of the current conversation. Auto-detected from the user's
+// message and kept until the user switches language. No manual selection.
+let currentLang  = localStorage.getItem('chat_lang') || 'en';
+let sttLang      = STT_LANGS[currentLang] || 'en-IN';   // speech-recognition code
+let autoSpeak    = localStorage.getItem('chat_autospeak') !== 'off';
+let lastReply    = '';                 // last AI reply (for Replay)
+let lastReplyLang = 'en';
+
+let recognition = null;
+let currentUtterance = null;
+let activeSpeakerBtn = null;
+
+function normLang(code) {
+  code = String(code || 'en').toLowerCase().split('-')[0];
+  return CHAT_LANGS[code] ? code : 'en';
+}
+
+// Client-side script detection (mirrors the backend).
+function detectLangFromText(text) {
+  if (/[\u0B80-\u0BFF]/.test(text)) return 'ta';   // Tamil
+  if (/[\u0C00-\u0C7F]/.test(text)) return 'te';   // Telugu
+  if (/[\u0900-\u097F]/.test(text)) return 'hi';   // Hindi / Devanagari
+  return 'en';
+}
+
+// ── Widget open/close ───────────────────────────────────────
 document.getElementById('chatbotToggle')?.addEventListener('click', () => {
   document.getElementById('chatbotWindow').classList.toggle('open');
 });
 
+// ── Automatic language state ────────────────────────────────
+function setConversationLang(lang) {
+  const code = normLang(lang);
+  currentLang = code;
+  localStorage.setItem('chat_lang', code);
+  sttLang = STT_LANGS[code] || 'en-IN';
+  if (recognition) recognition.lang = sttLang;
+  const label = document.getElementById('chatDetectLabel');
+  if (label) label.textContent = DISPLAY_NAMES[code] + ' detected';
+}
+
+function updateGreeting() {
+  const bubble = document.getElementById('chatbotGreeting');
+  if (!bubble) return;
+  const textSpan = bubble.querySelector('.bubble-text');
+  if (textSpan) textSpan.textContent = GREETINGS[currentLang];
+  const speakerBtn = document.getElementById('greetingSpeakerBtn');
+  if (speakerBtn) {
+    speakerBtn.onclick = () => window.speakText(textSpan.textContent, speakerBtn, currentLang);
+  }
+}
+
+// ── Send / receive messages ─────────────────────────────────
 async function sendChatbotMsg() {
   const input = document.getElementById('chatbotInput');
   const msg = input.value.trim();
   if (!msg) return;
   input.value = '';
+
+  // Auto-detect language from what the user typed and switch immediately
+  const typedLang = detectLangFromText(msg);
+  if (typedLang !== currentLang) {
+    setConversationLang(typedLang);
+  }
+
   appendChatbotMsg(msg, 'sent');
+
   try {
     const r = await fetch('/api/chatbot/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: msg })
+      body: JSON.stringify({ message: msg, auto_detect: true })
     });
     const data = await r.json();
-    appendChatbotMsg(data.reply || 'Sorry, try again.', 'received');
+    const rlang = normLang(data.lang);
+    setConversationLang(rlang);
+    lastReply = data.reply || 'Sorry, try again.';
+    lastReplyLang = rlang;
+    appendChatbotMsg(lastReply, 'received', rlang);
   } catch {
-    appendChatbotMsg('Could not reach assistant. Try again.', 'received');
+    lastReply = 'Could not reach assistant. Try again.';
+    lastReplyLang = 'en';
+    appendChatbotMsg(lastReply, 'received', 'en');
   }
 }
 
-function appendChatbotMsg(text, type) {
+function appendChatbotMsg(text, type, lang = 'en') {
   const container = document.getElementById('chatbotMessages');
   if (!container) return;
   const div = document.createElement('div');
   div.className = 'chat-bubble ' + type;
-  div.textContent = text;
-  container.appendChild(div);
-  container.scrollTop = container.scrollHeight;
+
+  if (type === 'received') {
+    // Wrap text in a span so the speaker button sits inline
+    const textSpan = document.createElement('span');
+    textSpan.className = 'bubble-text';
+    textSpan.textContent = text;
+    div.appendChild(textSpan);
+
+    // Speaker button — only if TTS is supported
+    if (window.speechSynthesis) {
+      const speakerBtn = document.createElement('button');
+      speakerBtn.className = 'speaker-btn';
+      speakerBtn.title = 'Read aloud';
+      speakerBtn.setAttribute('aria-label', 'Read message aloud');
+      speakerBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+      speakerBtn.onclick = () => window.speakText(text, speakerBtn, lang);
+      div.appendChild(speakerBtn);
+    }
+
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+
+    // Auto-speak new AI responses in the detected/selected language
+    if (window.speechSynthesis && autoSpeak) {
+      const speakerBtn = div.querySelector('.speaker-btn');
+      window.speakText(text, speakerBtn, lang);
+    }
+  } else {
+    div.textContent = text;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
 }
 
-// ── Responsive Interaction ─────────────────────────────────
+// ── Speech Synthesis (TTS) ──────────────────────────────────
+function pickVoice(lang) {
+  const voices = window.speechSynthesis.getVoices();
+  const want = (lang || 'en').toLowerCase();
+  // 1) exact-language native voice (e.g. hi-IN, ta-IN, te-IN)
+  return voices.find(v => (v.lang || '').toLowerCase() === want + '-in')
+      // 2) any voice for that language
+      || voices.find(v => (v.lang || '').toLowerCase().startsWith(want))
+      // 3) a local English voice (more natural than network ones)
+      || voices.find(v => v.lang.startsWith('en') && v.localService)
+      // 4) any English voice
+      || voices.find(v => v.lang.startsWith('en'))
+      || null;
+}
+
+window.speakText = function (text, speakerBtn, lang = 'en') {
+  if (!window.speechSynthesis) return;
+
+  // Cancel any active speech
+  window.stopSpeaking();
+
+  // Strip common emoji so TTS doesn't read them as "emoji name"
+  const cleanText = text.replace(/[\u{1F300}-\u{1FFFF}]/gu, '').trim();
+  if (!cleanText) return;
+
+  const utter = new SpeechSynthesisUtterance(cleanText);
+  utter.lang   = STT_LANGS[normLang(lang)] || 'en-IN';
+  utter.rate   = 1.0;
+  utter.pitch  = 1.0;
+  utter.volume = 1.0;
+
+  const voice = pickVoice(lang);
+  if (voice) utter.voice = voice;
+
+  currentUtterance = utter;
+  activeSpeakerBtn = speakerBtn || null;
+  if (activeSpeakerBtn) activeSpeakerBtn.classList.add('speaking');
+
+  const ss = document.getElementById('speakingStatus');
+  if (ss) ss.style.display = 'flex';
+
+  utter.onend   = _resetTTSState;
+  utter.onerror = _resetTTSState;
+
+  window.speechSynthesis.speak(utter);
+  updatePauseBtn();
+};
+
+window.stopSpeaking = function () {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  _resetTTSState();
+};
+
+function _resetTTSState() {
+  currentUtterance = null;
+  if (activeSpeakerBtn) {
+    activeSpeakerBtn.classList.remove('speaking');
+    activeSpeakerBtn = null;
+  }
+  const ss = document.getElementById('speakingStatus');
+  if (ss) ss.style.display = 'none';
+  updatePauseBtn();
+}
+
+// Play / Pause / Stop / Replay / Mute controls
+function updatePauseBtn() {
+  const btn = document.getElementById('ttsPause');
+  if (!btn) return;
+  const ss = window.speechSynthesis;
+  if (ss && ss.speaking && ss.paused) {
+    btn.textContent = 'Play';
+  } else if (ss && ss.speaking) {
+    btn.textContent = 'Pause';
+  } else {
+    btn.textContent = 'Play';
+  }
+}
+
+window.togglePlayPause = function () {
+  const ss = window.speechSynthesis;
+  if (!ss) return;
+  if (ss.speaking && ss.paused) {
+    ss.resume();
+  } else if (ss.speaking && !ss.paused) {
+    ss.pause();
+  } else if (lastReply) {
+    window.speakText(lastReply, null, lastReplyLang);
+  }
+  updatePauseBtn();
+};
+
+window.replayLast = function () {
+  if (lastReply) window.speakText(lastReply, null, lastReplyLang);
+};
+
+window.toggleMute = function () {
+  autoSpeak = !autoSpeak;
+  localStorage.setItem('chat_autospeak', autoSpeak ? 'on' : 'off');
+  if (!autoSpeak) window.stopSpeaking();
+  const btn = document.getElementById('ttsMute');
+  if (btn) {
+    btn.textContent = autoSpeak ? 'Mute' : 'Unmute';
+    btn.classList.toggle('active', !autoSpeak);
+  }
+  showToast(autoSpeak ? 'Voice responses on' : 'Voice responses muted', 'info', 2000);
+};
+
+// Chrome loads voices asynchronously — register handler so they're ready
+if (window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = () => { /* voices now loaded */ };
+}
+
+// ── Speech Recognition (STT) ────────────────────────────────
+document.addEventListener('DOMContentLoaded', function initVoiceAssistant() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const micBtn = document.getElementById('micBtn');
+  let isRecording = false;
+
+  if (!SpeechRecognition) {
+    // Browser doesn't support STT — hide mic button gracefully
+    if (micBtn) micBtn.style.display = 'none';
+  } else {
+    recognition = new SpeechRecognition();
+    recognition.continuous      = false;   // stop after first result
+    recognition.interimResults  = true;    // show partial results as user speaks
+    recognition.lang            = sttLang; // uses the detected conversation language
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      isRecording = true;
+      if (micBtn) micBtn.classList.add('recording');
+      const ls = document.getElementById('listeningStatus');
+      if (ls) ls.style.display = 'flex';
+      showToast('🎤 Listening… Speak now!', 'info', 2500);
+    };
+
+    recognition.onresult = (e) => {
+      let transcript = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        transcript += e.results[i][0].transcript;
+      }
+      const chatInput = document.getElementById('chatbotInput');
+      if (chatInput) {
+        chatInput.value = transcript;
+        chatInput.focus();
+      }
+      // Auto-detect the spoken language from the transcript and switch
+      // the conversation language so the AI replies in the same language.
+      if (transcript.trim()) {
+        const detected = detectLangFromText(transcript);
+        if (detected !== currentLang) {
+          setConversationLang(detected);
+          showToast('Detected: ' + DISPLAY_NAMES[detected], 'info', 2000);
+        }
+      }
+    };
+
+    recognition.onerror = (e) => {
+      let msg = 'Voice input error.';
+      if (e.error === 'not-allowed' || e.error === 'permission-denied')
+        msg = '🚫 Microphone access denied. Please allow it in your browser settings.';
+      else if (e.error === 'no-speech')
+        msg = '🔇 No speech detected. Please try again.';
+      else if (e.error === 'network')
+        msg = '🌐 Network error during voice recognition.';
+      else if (e.error === 'aborted')
+        msg = null;   // user manually stopped — no toast needed
+      if (msg) showToast(msg, 'error', 4000);
+      _resetMicState();
+    };
+
+    recognition.onend = () => {
+      _resetMicState();
+    };
+  }
+
+  function _resetMicState() {
+    isRecording = false;
+    if (micBtn) micBtn.classList.remove('recording');
+    const ls = document.getElementById('listeningStatus');
+    if (ls) ls.style.display = 'none';
+  }
+
+  window.toggleVoiceInput = function () {
+    if (!recognition) {
+      showToast('Voice input is not supported in this browser. Try Chrome.', 'error');
+      return;
+    }
+    if (isRecording) {
+      window.stopVoiceInput();
+    } else {
+      window.startVoiceInput();
+    }
+  };
+
+  window.startVoiceInput = function () {
+    if (!recognition || isRecording) return;
+    // Always use the current conversation language for STT.
+    // Language detection happens from the transcript text (in onresult),
+    // so the user can switch language mid-conversation naturally.
+    recognition.lang = sttLang;
+    try {
+      recognition.start();
+    } catch (err) {
+      showToast('Could not start voice input: ' + err.message, 'error');
+    }
+  };
+
+  window.stopVoiceInput = function () {
+    isRecording = false;
+    if (recognition) {
+      try { recognition.abort(); } catch (_) {}
+    }
+    _resetMicState();
+  };
+
+  // Sync the persisted conversation language + mute state into the UI
+  setConversationLang(currentLang);
+  updateGreeting();
+
+  const muteBtn = document.getElementById('ttsMute');
+  if (muteBtn) {
+    muteBtn.textContent = autoSpeak ? 'Mute' : 'Unmute';
+    muteBtn.classList.toggle('active', !autoSpeak);
+  }
+  updatePauseBtn();
+
+  // If TTS not available, hide all speaker buttons
+  if (!window.speechSynthesis) {
+    document.querySelectorAll('.speaker-btn').forEach(b => b.style.display = 'none');
+  }
+
+}); // end DOMContentLoaded → initVoiceAssistant
+
 // ── Responsive Interaction ─────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   const mobileMenuToggle = document.getElementById('mobileMenuToggle');
