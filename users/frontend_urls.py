@@ -41,4 +41,4 @@ urlpatterns = [
     path('tow/dashboard/', tow_dashboard, name='tow-dashboard'),
     path('sos/', sos_page, name='sos'),
     path('transition-demo/', transition_demo, name='transition-demo'),
-]
+] 

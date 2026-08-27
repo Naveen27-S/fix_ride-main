@@ -5,128 +5,213 @@
 
 {% block extra_css %}
 <style>
-  .cta-section {
-    position: relative;
-    padding: 8rem 2rem;
-    background: url("{% static 'img/cta_bg.jpg' %}") no-repeat center center;
-    background-size: cover;
-    background-attachment: fixed;
-    text-align: center;
-  }
-
-  /* Glossy Red SOS Orb */
-  .sos-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    position: relative;
-    padding: 2rem;
-  }
-
-  .sos-orb {
-    position: relative;
-    width: 220px;
-    height: 220px;
-    background: radial-gradient(circle at 50% 120%, #8b0000, #ff0000 80%, #ff5f5f 100%);
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    box-shadow: 
-      0 10px 30px rgba(0, 0, 0, 0.3),
-      0 0 40px rgba(239, 68, 68, 0.4),
-      inset 0 -10px 40px rgba(0, 0, 0, 0.4),
-      inset 0 10px 40px rgba(255, 255, 255, 0.2);
-    cursor: pointer;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    z-index: 10;
-    overflow: hidden;
-    animation: sos-float 4s ease-in-out infinite;
-  }
-
-  /* Glassy Reflection Layer */
-  .sos-orb::after {
-    content: '';
-    position: absolute;
-    top: 5%;
-    left: 15%;
-    width: 70%;
-    height: 40%;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 100%);
-    border-radius: 50% / 100% 100% 0 0;
-    pointer-events: none;
-  }
-
-  /* Bottom Glow */
-  .sos-orb::before {
-    content: '';
-    position: absolute;
-    bottom: -20%;
-    left: 50%;
-    width: 120%;
-    height: 60%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
-
-  .sos-orb:hover {
-    transform: scale(1.05) translateY(-5px);
-    box-shadow: 
-      0 15px 40px rgba(0, 0, 0, 0.4),
-      0 0 60px rgba(239, 68, 68, 0.6);
-  }
-
-  .sos-orb:active {
-    transform: scale(0.95);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-  }
-
-  .sos-label-orb {
-    font-family: 'Poppins', sans-serif;
-    font-size: 5rem;
-    font-weight: 800;
-    color: white;
-    letter-spacing: -2px;
-    z-index: 20;
-    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    /* Removing icon since the image has just text */
-  }
-
-  /* Animated Outer Pulse Ring */
-  .sos-outer-pulse {
-    position: absolute;
-    inset: -20px;
-    border-radius: 50%;
-    border: 2px solid rgba(239, 68, 68, 0.3);
-    animation: sos-pulse-ring 2.5s infinite;
-    pointer-events: none;
-  }
-
-  @keyframes sos-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-15px); }
-  }
-
-  @keyframes sos-pulse-ring {
-    0% { transform: scale(0.85); opacity: 0.8; }
-    100% { transform: scale(1.3); opacity: 0; }
-  }
-
-  @media (max-width: 768px) {
-    .sos-orb { width: 180px; height: 180px; }
-    .sos-label-orb { font-size: 4rem; }
-  }
+/* ---- SOS Orb ---- */
+.sos-container{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;position:relative;padding:2rem;z-index:10}
+.sos-orb{position:relative;width:220px;height:220px;background:radial-gradient(circle at 50% 120%,#8b0000,#ff0000 80%,#ff5f5f 100%);border-radius:50%;border:2px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,0.3),0 0 50px rgba(239,68,68,0.5),inset 0 -10px 40px rgba(0,0,0,0.4),inset 0 10px 40px rgba(255,255,255,0.2);cursor:pointer;transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);z-index:10;overflow:hidden}
+.sos-orb::after{content:'';position:absolute;top:5%;left:15%;width:70%;height:40%;background:linear-gradient(to bottom,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0) 100%);border-radius:50%/100% 100% 0 0;pointer-events:none}
+.sos-orb::before{content:'';position:absolute;bottom:-20%;left:50%;width:120%;height:60%;background:radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 70%);transform:translateX(-50%);pointer-events:none}
+.sos-orb:hover{transform:scale(1.06) translateY(-6px);box-shadow:0 18px 45px rgba(0,0,0,0.4),0 0 70px rgba(239,68,68,0.7)}
+.sos-orb:active{transform:scale(0.95)}
+.sos-label-orb{font-family:'Poppins',sans-serif;font-size:5rem;font-weight:800;color:white;letter-spacing:-2px;z-index:20;text-shadow:0 4px 10px rgba(0,0,0,0.2)}
+@media(max-width:768px){.sos-orb{width:180px;height:180px}.sos-label-orb{font-size:3.8rem}}
+/* ---- Auth Bar ---- */
+.elegant-auth-bar{position:relative;background:var(--bg-card);border-bottom:1px solid var(--border);padding:0.75rem 2rem;z-index:99;box-shadow:0 4px 20px rgba(0,0,0,0.05);display:flex;justify-content:center;align-items:center;margin-top:64px}
+.auth-bar-content{display:flex;align-items:center;gap:2rem;max-width:1200px;width:100%;justify-content:center}
+.auth-bar-label{font-size:0.85rem;color:var(--text-muted);font-weight:500}
+.auth-bar-buttons{display:flex;gap:1rem}
+@media(max-width:768px){.elegant-auth-bar{padding:1rem}.auth-bar-content{flex-direction:column;gap:0.75rem}.auth-bar-label{display:none}.auth-bar-buttons{width:100%;justify-content:center}.auth-bar-buttons .btn{flex:1}}
+/* ---- Floating Circles ---- */
+.hero-float-circle{position:absolute;border-radius:50%;pointer-events:none;z-index:0;animation:circleRise linear infinite;will-change:transform,opacity;}
+@keyframes circleRise{0%{transform:translateY(110%) scale(0.5);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateY(-110%) scale(1.3);opacity:0}}
+/* ---- Mouse Blob ---- */
+.hero-mouse-blob{position:absolute;width:500px;height:500px;border-radius:50%;pointer-events:none;z-index:0;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(249,115,22,0.07)0%,transparent 70%);transition:left 1.2s cubic-bezier(0.25,0.46,0.45,0.94),top 1.2s cubic-bezier(0.25,0.46,0.45,0.94);will-change:left,top;}
+[data-theme="light"] .hero-mouse-blob{background:radial-gradient(circle,rgba(249,115,22,0.10)0%,transparent 70%);}
+/* ---- Scroll Indicator ---- */
+.scroll-indicator{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text-muted);font-size:0.68rem;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;animation:indicatorBob 2.5s ease-in-out infinite;opacity:0.65;transition:opacity 0.4s ease;}
+@keyframes indicatorBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(10px)}}
+.scroll-chevron{width:20px;height:20px;border-right:2px solid var(--primary);border-bottom:2px solid var(--primary);transform:rotate(45deg);animation:chevronFade 1.8s ease-in-out infinite;}
+@keyframes chevronFade{0%,100%{opacity:0.25}50%{opacity:1}}
+/* ---- Stat Cards ---- */
+.hero-stat-cards{display:flex;gap:0.9rem;margin-top:2.5rem;flex-wrap:wrap;}
+.hero-stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:0.85rem 1.1rem;display:flex;align-items:center;gap:0.8rem;box-shadow:var(--shadow);cursor:default;animation:floatCard 5s ease-in-out infinite;transition:transform 0.35s ease,box-shadow 0.35s ease,border-color 0.35s ease;}
+.hero-stat-card:nth-child(2){animation-delay:1.7s}
+.hero-stat-card:nth-child(3){animation-delay:3.4s}
+@keyframes floatCard{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.hero-stat-card:hover{transform:translateY(-10px) scale(1.04)!important;box-shadow:0 16px 40px rgba(249,115,22,0.22);border-color:rgba(249,115,22,0.35);}
+.hero-stat-icon{width:38px;height:38px;border-radius:10px;background:rgba(249,115,22,0.12);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.hero-stat-num{font-family:'Poppins',sans-serif;font-size:1.2rem;font-weight:800;line-height:1;color:var(--text);}
+.hero-stat-desc{font-size:0.72rem;color:var(--text-muted);font-weight:500;margin-top:2px;}
+/* ---- Reveal Animations ---- */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity 0.75s ease,transform 0.75s ease;}
+.reveal.from-left{transform:translateX(-48px)}
+.reveal.from-right{transform:translateX(48px)}
+.reveal.visible{opacity:1;transform:none}
+.stagger>*{opacity:0;transform:translateY(28px);transition:opacity 0.5s ease,transform 0.5s ease;}
+.stagger.visible>*:nth-child(1){opacity:1;transform:none;transition-delay:0s}
+.stagger.visible>*:nth-child(2){opacity:1;transform:none;transition-delay:0.1s}
+.stagger.visible>*:nth-child(3){opacity:1;transform:none;transition-delay:0.2s}
+.stagger.visible>*:nth-child(4){opacity:1;transform:none;transition-delay:0.3s}
+.stagger.visible>*:nth-child(5){opacity:1;transform:none;transition-delay:0.4s}
+.stagger.visible>*:nth-child(6){opacity:1;transform:none;transition-delay:0.5s}
+/* ---- Services Grid ---- */
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;}
+@media(max-width:900px){.services-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.services-grid{grid-template-columns:1fr}}
+.service-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem 1.5rem;text-align:center;box-shadow:var(--shadow);cursor:default;transition:transform 0.35s cubic-bezier(0.2,0.8,0.3,1),box-shadow 0.35s ease,border-color 0.35s ease;position:relative;overflow:hidden;}
+.service-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gradient-primary);transform:scaleX(0);transform-origin:left;transition:transform 0.35s ease;}
+.service-card:hover{transform:translateY(-12px);box-shadow:0 28px 64px rgba(249,115,22,0.18),var(--shadow-lg);border-color:rgba(249,115,22,0.3);}
+.service-card:hover::before{transform:scaleX(1)}
+.service-icon{width:64px;height:64px;border-radius:18px;background:rgba(249,115,22,0.1);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1.25rem;transition:background 0.3s,transform 0.3s;}
+.service-card:hover .service-icon{background:rgba(249,115,22,0.2);transform:scale(1.12) rotate(-6deg)}
+/* ---- Trust Grid ---- */
+.trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem;margin-top:3rem;}
+@media(max-width:900px){.trust-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.trust-grid{grid-template-columns:1fr}}
+.trust-item{display:flex;gap:1rem;align-items:flex-start;padding:1.5rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);transition:transform 0.3s ease,box-shadow 0.3s ease,border-color 0.3s ease;cursor:default;}
+.trust-item:hover{transform:translateY(-6px);box-shadow:0 18px 44px rgba(14,165,233,0.14),var(--shadow-lg);border-color:rgba(14,165,233,0.25);}
+.trust-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;}
+/* ---- CTA Section ---- */
+.cta-section{position:relative;padding:8rem 2rem;background:linear-gradient(135deg,#0d1117 0%,#160a2e 45%,#0f172a 100%);text-align:center;overflow:hidden;}
+.cta-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 15% 50%,rgba(249,115,22,0.15)0%,transparent 65%),radial-gradient(ellipse 55% 60% at 85% 50%,rgba(14,165,233,0.12)0%,transparent 65%);animation:ctaPulse 10s ease-in-out infinite alternate;}
+@keyframes ctaPulse{0%{opacity:0.5;transform:scale(0.97)}100%{opacity:1;transform:scale(1.03)}}
+.cta-orb{position:absolute;border-radius:50%;pointer-events:none;animation:ctaOrbFloat ease-in-out infinite alternate;}
+@keyframes ctaOrbFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(3%,6%) scale(1.1)}}
+@media(max-width:768px){.cta-section{padding:5rem 1.5rem}}
+/* ---- Footer ---- */
+.site-footer{background:var(--bg-sidebar);border-top:1px solid var(--border);padding:4.5rem 2rem 2rem;}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:3rem;max-width:1200px;margin:0 auto;}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;gap:2rem}}
+@media(max-width:540px){.footer-grid{grid-template-columns:1fr}}
+.footer-col-title{font-weight:700;font-size:0.78rem;color:var(--text);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:1rem;}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:0.6rem;}
+.footer-links a{color:var(--text-muted);text-decoration:none;font-size:0.875rem;display:inline-block;transition:color 0.2s,padding-left 0.2s;}
+.footer-links a:hover{color:var(--primary);padding-left:5px}
+.footer-bottom{max-width:1200px;margin:2.5rem auto 0;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;color:var(--text-muted);}
+@media(max-width:540px){.footer-bottom{flex-direction:column;gap:0.5rem;text-align:center}}
+/* Responsive tweaks */
+@media(max-width:768px){#how-it-works{padding:4rem 1.5rem!important}#how-it-works .grid-2{grid-template-columns:1fr!important}.how-it-works-image{height:280px!important}#services{padding:4rem 1.5rem!important}#why-us{padding:4rem 1.5rem!important}.scroll-indicator{display:none}}
+/* ---- Section Background Pseudo-Elements for Clarity & Contrast ---- */
+#how-it-works, #services, #why-us {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+#how-it-works::before, #services::before, #why-us::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  z-index: -2;
+  pointer-events: none;
+  opacity: var(--bg-img-opacity);
+  filter: var(--bg-img-filter);
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+#how-it-works {
+  padding: 6rem 1.5rem;
+  background: var(--bg);
+}
+#how-it-works::before {
+  background-image: url('/static/img/hiw_bg.png');
+}
+#services {
+  padding: 6rem 2rem;
+  background: var(--input-bg);
+}
+#services::before {
+  background-image: url('/static/img/services_bg.png');
+}
+#why-us {
+  padding: 6rem 2rem;
+  background: var(--bg);
+}
+#why-us::before {
+  background-image: url('/static/img/why_us_bg.png');
+}
+.hiw-inner{max-width:1200px;margin:0 auto;}
+.hiw-header{text-align:center;margin-bottom:3.5rem;}
+.hiw-layout{display:grid;grid-template-columns:1fr 1.3fr;gap:2.5rem;align-items:start;}
+@media(max-width:860px){.hiw-layout{grid-template-columns:1fr;}}
+/* Step list */
+.hiw-steps{display:flex;flex-direction:column;gap:0;position:relative;}
+.hiw-steps::before{content:'';position:absolute;left:26px;top:20px;bottom:20px;width:2px;background:linear-gradient(to bottom,var(--primary),rgba(14,165,233,0.5));opacity:0.25;border-radius:2px;pointer-events:none;}
+.hiw-step{display:flex;gap:1rem;align-items:flex-start;padding:1rem 1rem 1rem 0;cursor:pointer;border-radius:14px;transition:background 0.25s ease;position:relative;-webkit-tap-highlight-color:transparent;}
+.hiw-step:hover{background:rgba(249,115,22,0.05);}
+.hiw-step.active{background:rgba(249,115,22,0.08);}
+.hiw-step-badge{width:52px;height:52px;border-radius:50%;border:2px solid var(--border);background:var(--bg-card);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.35rem;transition:border-color 0.25s,box-shadow 0.25s,transform 0.25s;z-index:1;}
+.hiw-step:hover .hiw-step-badge{border-color:rgba(249,115,22,0.5);transform:scale(1.08);}
+.hiw-step.active .hiw-step-badge{border-color:var(--primary);box-shadow:0 0 0 4px rgba(249,115,22,0.15);transform:scale(1.1);}
+.hiw-step-text{flex:1;padding-top:0.2rem;}
+.hiw-step-num{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:0.15rem;transition:color 0.2s;}
+.hiw-step.active .hiw-step-num{color:var(--primary);}
+.hiw-step-title{font-weight:700;font-size:1rem;color:var(--text);line-height:1.3;margin-bottom:0.2rem;transition:color 0.2s;}
+.hiw-step.active .hiw-step-title{color:var(--primary);}
+.hiw-step-tagline{font-size:0.8rem;color:var(--text-muted);line-height:1.4;}
+/* Active left accent */
+.hiw-step::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:0;background:var(--primary);border-radius:0 3px 3px 0;transition:height 0.3s ease;}
+.hiw-step.active::before{height:60%;}
+/* Detail panel */
+.hiw-detail{position:sticky;top:90px;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:2.5rem;box-shadow:var(--shadow-lg);min-height:380px;display:flex;flex-direction:column;overflow:hidden;}
+.hiw-detail-inner{animation:detailFadeIn 0.35s ease;}
+@keyframes detailFadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hiw-detail-icon{font-size:3rem;margin-bottom:1.25rem;display:block;}
+.hiw-detail-step{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--primary);margin-bottom:0.5rem;}
+.hiw-detail-title{font-family:'Poppins',sans-serif;font-size:1.6rem;font-weight:800;color:var(--text);margin-bottom:0.75rem;line-height:1.2;}
+.hiw-detail-desc{color:var(--text-muted);font-size:0.925rem;line-height:1.7;margin-bottom:1.5rem;}
+.hiw-detail-bullets{list-style:none;display:flex;flex-direction:column;gap:0.7rem;}
+.hiw-detail-bullets li{display:flex;gap:0.75rem;align-items:flex-start;font-size:0.875rem;color:var(--text);line-height:1.55;}
+.hiw-detail-bullets li::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:0.38rem;}
+/* Progress bar at bottom of detail */
+.hiw-progress{margin-top:auto;padding-top:1.5rem;}
+.hiw-progress-bar{height:3px;background:var(--border);border-radius:3px;overflow:hidden;}
+.hiw-progress-fill{height:100%;background:var(--gradient-primary);border-radius:3px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1);}
+.hiw-progress-label{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-muted);margin-top:0.5rem;font-weight:500;}
+/* Mobile accordion */
+@media(max-width:860px){
+  .hiw-layout{gap:1rem;}
+  .hiw-detail{display:none!important;}
+  .hiw-step{border:1px solid var(--border);border-radius:12px;background:var(--bg-card);margin-bottom:0.5rem;padding:1rem 1rem 1rem 0.75rem;}
+  .hiw-step.active{border-color:rgba(249,115,22,0.4);background:rgba(249,115,22,0.05);}
+  .hiw-steps::before{display:none;}
+  .hiw-step::before{display:none;}
+  .hiw-mobile-detail{display:none;padding:0 0.5rem 1rem 4.25rem;}
+  .hiw-step.active + .hiw-mobile-detail{display:block;animation:detailFadeIn 0.3s ease;}
+  .hiw-mobile-detail ul{list-style:none;display:flex;flex-direction:column;gap:0.5rem;margin-top:0.5rem;}
+  .hiw-mobile-detail ul li{display:flex;gap:0.6rem;align-items:flex-start;font-size:0.85rem;color:var(--text-muted);line-height:1.5;}
+  .hiw-mobile-detail ul li::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:0.38rem;}
+  .hiw-step-chevron{margin-left:auto;font-size:0.8rem;color:var(--text-muted);transition:transform 0.3s;flex-shrink:0;padding-top:0.25rem;}
+  .hiw-step.active .hiw-step-chevron{transform:rotate(180deg);color:var(--primary);}
+}
+@media(min-width:861px){.hiw-step-chevron{display:none;}.hiw-mobile-detail{display:none!important;}}
+/* Reduced motion */
+@media(prefers-reduced-motion:reduce){
+  .hiw-detail-inner{animation:none!important;}
+  .hiw-progress-fill{transition:none!important;}
+  #how-it-works::before, #services::before, #why-us::before {background-attachment:scroll!important;}
+}
+/* Custom legibility override for descriptive sentences in light mode */
+#how-it-works p,
+#how-it-works .hiw-step-tagline,
+#how-it-works .hiw-detail-desc,
+#services p,
+#why-us p {
+  color: #000000;
+}
+[data-theme="dark"] #how-it-works p,
+[data-theme="dark"] #how-it-works .hiw-step-tagline,
+[data-theme="dark"] #how-it-works .hiw-detail-desc,
+[data-theme="dark"] #services p,
+[data-theme="dark"] #why-us p {
+  color: var(--text-muted);
+}
 </style>
 {% endblock %}
 
 {% block content %}
 {% if not user.is_authenticated %}
-<!-- Unique Professional Auth Bar -->
 <div class="elegant-auth-bar">
   <div class="auth-bar-content">
     <div class="auth-bar-label">Already have an account?</div>
@@ -136,223 +221,481 @@
     </div>
   </div>
 </div>
-
-<style>
-  .elegant-auth-bar {
-    position: relative;
-    top: 0px;
-    background: var(--bg-card);
-    border-bottom: 1px solid var(--border);
-    padding: 0.75rem 2rem;
-    z-index: 99;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 64px; /* Offset for navbar */
-  }
-  .auth-bar-content {
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-    max-width: 1200px;
-    width: 100%;
-    justify-content: center;
-  }
-  .auth-bar-label {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    font-weight: 500;
-  }
-  .auth-bar-buttons {
-    display: flex;
-    gap: 1rem;
-  }
-  @media (max-width: 768px) {
-    .elegant-auth-bar { padding: 1rem; }
-    .auth-bar-content { flex-direction: column; gap: 0.75rem; }
-    .auth-bar-label { display: none; }
-    .auth-bar-buttons { width: 100%; justify-content: center; }
-    .auth-bar-buttons .btn { flex: 1; }
-  }
-</style>
 {% endif %}
 
-<!-- Hero Section -->
-<section class="hero" id="home" style="padding-top: 2rem;">
+<!-- HERO -->
+<section class="hero" id="home" style="padding-top:2rem;">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div id="hero-blob" class="hero-mouse-blob" style="left:50%;top:50%;"></div>
+  <div class="hero-float-circle" style="width:340px;height:340px;background:radial-gradient(circle,rgba(249,115,22,0.06)0%,transparent 70%);left:8%;bottom:-170px;animation-duration:20s;"></div>
+  <div class="hero-float-circle" style="width:220px;height:220px;background:radial-gradient(circle,rgba(14,165,233,0.07)0%,transparent 70%);right:12%;bottom:-110px;animation-duration:24s;animation-delay:5s;"></div>
+  <div class="hero-float-circle" style="width:160px;height:160px;background:radial-gradient(circle,rgba(99,102,241,0.06)0%,transparent 70%);left:52%;bottom:-80px;animation-duration:18s;animation-delay:9s;"></div>
+  <div class="hero-float-circle" style="width:90px;height:90px;background:radial-gradient(circle,rgba(249,115,22,0.08)0%,transparent 70%);right:28%;bottom:-45px;animation-duration:14s;animation-delay:3s;"></div>
+  <div class="hero-float-circle" style="width:130px;height:130px;background:radial-gradient(circle,rgba(14,165,233,0.05)0%,transparent 70%);left:22%;bottom:-65px;animation-duration:22s;animation-delay:7s;"></div>
   <div class="hero-content">
-    <div class="hero-text">
-      <div class="hero-badge">
-        <span>🚀</span> Mechanic & Tow Booking Platform
-      </div>
-      <h1 class="hero-title">
-        Stranded on the Road?<br>
-        <span class="highlight">Help is On the Way.</span>
-      </h1>
-      <p class="hero-subtitle">
-        Connect with verified mechanics near you in under 2 minutes.
-        Real-time tracking, transparent pricing, and trusted professionals — all in one platform.
-      </p>
+    <div class="hero-text reveal from-left" id="hero-text-col">
+      <div class="hero-badge"><span>&#x1F680;</span> Mechanic &amp; Tow Booking Platform</div>
+      <h1 class="hero-title">Stranded on the Road?<br><span class="highlight">Help is On the Way.</span></h1>
+      <p class="hero-subtitle">Connect with verified mechanics near you in under 2 minutes. Real-time tracking, transparent pricing, and trusted professionals &mdash; all in one platform.</p>
       <div class="hero-actions">
-        <a href="/auth/register/?role=customer" class="btn btn-primary btn-lg">
-          🔧 Book a Mechanic
-        </a>
-        <a href="/auth/register/?role=mechanic" class="btn btn-secondary btn-lg">
-          🛠️ Join as Mechanic
-        </a>
+        <a href="/auth/register/?role=customer" class="btn btn-primary btn-lg">&#x1F527; Book a Mechanic</a>
+        <a href="/auth/register/?role=mechanic" class="btn btn-secondary btn-lg">&#x1F6E0;&#xFE0F; Join as Mechanic</a>
       </div>
-      <div style="display:flex;gap:2rem;margin-top:2.5rem;">
-        <div>
-          <div style="font-family:'Poppins',sans-serif;font-size:1.75rem;font-weight:700;color:var(--stat-num);">50K+</div>
-          <div style="color:var(--stat-label);font-size:0.85rem;font-weight:600;">Happy Customers</div>
+      <div class="hero-stat-cards">
+        <div class="hero-stat-card">
+          <div class="hero-stat-icon">&#x1F60A;</div>
+          <div><div class="hero-stat-num">50K+</div><div class="hero-stat-desc">Happy Customers</div></div>
         </div>
-        <div>
-          <div style="font-family:'Poppins',sans-serif;font-size:1.75rem;font-weight:700;color:var(--stat-num);">5K+</div>
-          <div style="color:var(--stat-label);font-size:0.85rem;font-weight:600;">Verified Mechanics</div>
+        <div class="hero-stat-card">
+          <div class="hero-stat-icon" style="background:rgba(14,165,233,0.12);">&#x1F527;</div>
+          <div><div class="hero-stat-num">5K+</div><div class="hero-stat-desc">Verified Mechanics</div></div>
         </div>
-        <div>
-          <div style="font-family:'Poppins',sans-serif;font-size:1.75rem;font-weight:700;color:var(--stat-num);">4.8★</div>
-          <div style="color:var(--stat-label);font-size:0.85rem;font-weight:600;">Average Rating</div>
+        <div class="hero-stat-card">
+          <div class="hero-stat-icon" style="background:rgba(99,102,241,0.12);">&#x2B50;</div>
+          <div><div class="hero-stat-num">4.8&#x2605;</div><div class="hero-stat-desc">Average Rating</div></div>
         </div>
       </div>
     </div>
-    <div class="hero-visual">
+    <div class="hero-visual reveal from-right" id="hero-visual-col">
       <div class="sos-container">
-        <div class="sos-outer-pulse"></div>
-        <a href="/sos/" class="sos-orb">
-          <div class="sos-label-orb">SOS</div>
-        </a>
-        <p style="margin-top: 2rem; color: var(--text-muted); font-weight: 800; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px;">
-          Instant Access · No Registration
+        <a href="/sos/" class="sos-orb"><div class="sos-label-orb">SOS</div></a>
+        <p style="margin-top:2rem;font-weight:900;font-size:0.95rem;text-transform:uppercase;letter-spacing:3px;color:#0a0a0a;">
+          &#x26A1; Instant Access &middot; No Registration
         </p>
       </div>
     </div>
   </div>
+  <div class="scroll-indicator" id="scroll-ind" aria-hidden="true">
+    <span>Scroll</span>
+    <div class="scroll-chevron"></div>
+  </div>
 </section>
 
-<!-- How It Works -->
-<section id="how-it-works" style="padding:7rem 1.5rem;background:var(--bg);">
-  <div class="grid-2 align-center" style="max-width:1200px;margin:0 auto;gap:3rem;">
-    <div>
-      <div class="mb-3">
-        <div
-          style="color:var(--primary);font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:0.5rem;">
-          Simple Process</div>
-        <h2 style="font-family:'Poppins',sans-serif;font-size:2.25rem;font-weight:800;">How Fix Ride Works</h2>
-        <p style="color:var(--text-muted);margin:0.75rem 0 0;">Get your vehicle fixed in 4 simple steps.</p>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin-top:2rem;">
-        <div class="card fade-in" style="padding:1.5rem;">
-          <div style="font-size:2rem;margin-bottom:1rem;">📍</div>
-          <h3 style="font-weight:700;margin-bottom:0.5rem;font-size:1.1rem;">Share Location</h3>
-          <p style="color:var(--text-muted);font-size:0.85rem;">Allow location access.</p>
-        </div>
-        <div class="card fade-in" style="padding:1.5rem;">
-          <div style="font-size:2rem;margin-bottom:1rem;">🚗</div>
-          <h3 style="font-weight:700;margin-bottom:0.5rem;font-size:1.1rem;">Describe Issue</h3>
-          <p style="color:var(--text-muted);font-size:0.85rem;">Tell us what's wrong.</p>
-        </div>
-        <div class="card fade-in" style="padding:1.5rem;">
-          <div style="font-size:2rem;margin-bottom:1rem;">🔍</div>
-          <h3 style="font-weight:700;margin-bottom:0.5rem;font-size:1.1rem;">Matched</h3>
-          <p style="color:var(--text-muted);font-size:0.85rem;">AI finds nearest mechanic.</p>
-        </div>
-        <div class="card fade-in" style="padding:1.5rem;">
-          <div style="font-size:2rem;margin-bottom:1rem;">✅</div>
-          <h3 style="font-weight:700;margin-bottom:0.5rem;font-size:1.1rem;">Solved</h3>
-          <p style="color:var(--text-muted);font-size:0.85rem;">Mechanic fixes it fast.</p>
-        </div>
-      </div>
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="hiw-inner">
+
+    <!-- Header -->
+    <div class="hiw-header reveal">
+      <div style="color:var(--primary);font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:0.5rem;">Step by Step</div>
+      <h2 style="font-family:'Poppins',sans-serif;font-size:clamp(1.75rem,3.5vw,2.5rem);font-weight:800;margin-bottom:0.75rem;">How FixRide Works</h2>
+      <p style="color:var(--text-muted);max-width:520px;margin:0 auto;line-height:1.7;">From breakdown to back on the road &mdash; six simple steps powered by AI and verified professionals.</p>
     </div>
-    <div class="how-it-works-image" style="position:relative;height:400px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow-lg);">
-      <img src="{% static 'img/how_it_works.jpg' %}" alt="Detailed engine repair"
-        style="width:100%;height:100%;object-fit:cover;">
+
+    <!-- Desktop: steps list + detail panel. Mobile: accordion -->
+    <div class="hiw-layout reveal">
+
+      <!-- LEFT: Step list -->
+      <div class="hiw-steps" id="hiwSteps" role="tablist" aria-label="FixRide process steps">
+
+        <!-- Step 1 -->
+        <div class="hiw-step active" role="tab" aria-selected="true" aria-controls="hiwDetail" data-step="0" tabindex="0">
+          <div class="hiw-step-badge">&#x1F4CD;</div>
+          <div class="hiw-step-text">
+            <div class="hiw-step-num">Step 1</div>
+            <div class="hiw-step-title">Share Your Location</div>
+            <div class="hiw-step-tagline">Tell us exactly where you are</div>
+          </div>
+          <span class="hiw-step-chevron">&#x25BC;</span>
+        </div>
+        <div class="hiw-mobile-detail">
+          <ul>
+            <li>Allow location access or drop a pin on the map</li>
+            <li>FixRide identifies your precise position and nearby mechanics</li>
+            <li>Works even in areas with weak signals via GPS fallback</li>
+          </ul>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="hiw-step" role="tab" aria-selected="false" aria-controls="hiwDetail" data-step="1" tabindex="0">
+          <div class="hiw-step-badge">&#x1F527;</div>
+          <div class="hiw-step-text">
+            <div class="hiw-step-num">Step 2</div>
+            <div class="hiw-step-title">Describe the Issue</div>
+            <div class="hiw-step-tagline">Text, voice, or chatbot &mdash; your choice</div>
+          </div>
+          <span class="hiw-step-chevron">&#x25BC;</span>
+        </div>
+        <div class="hiw-mobile-detail">
+          <ul>
+            <li>Type the problem in plain language or use voice input</li>
+            <li>The built-in AI chatbot guides you with follow-up questions</li>
+            <li>Attach photos of the issue for faster diagnosis</li>
+          </ul>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="hiw-step" role="tab" aria-selected="false" aria-controls="hiwDetail" data-step="2" tabindex="0">
+          <div class="hiw-step-badge">&#x1F916;</div>
+          <div class="hiw-step-text">
+            <div class="hiw-step-num">Step 3</div>
+            <div class="hiw-step-title">AI Finds the Right Help</div>
+            <div class="hiw-step-tagline">Smart matching in seconds</div>
+          </div>
+          <span class="hiw-step-chevron">&#x25BC;</span>
+        </div>
+        <div class="hiw-mobile-detail">
+          <ul>
+            <li>AI analyses your problem and classifies the service needed</li>
+            <li>Filters mechanics by skill set, availability, and proximity</li>
+            <li>Recommends the best match with an estimated arrival time</li>
+          </ul>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="hiw-step" role="tab" aria-selected="false" aria-controls="hiwDetail" data-step="3" tabindex="0">
+          <div class="hiw-step-badge">&#x1F477;</div>
+          <div class="hiw-step-text">
+            <div class="hiw-step-num">Step 4</div>
+            <div class="hiw-step-title">Connect With a Verified Mechanic</div>
+            <div class="hiw-step-tagline">See ratings, distance &amp; ETA</div>
+          </div>
+          <span class="hiw-step-chevron">&#x25BC;</span>
+        </div>
+        <div class="hiw-mobile-detail">
+          <ul>
+            <li>View mechanic profile: rating, certifications, and experience</li>
+            <li>See real distance and estimated arrival time before confirming</li>
+            <li>Every mechanic is ID-verified and manually approved by our team</li>
+          </ul>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="hiw-step" role="tab" aria-selected="false" aria-controls="hiwDetail" data-step="4" tabindex="0">
+          <div class="hiw-step-badge">&#x1F4E1;</div>
+          <div class="hiw-step-text">
+            <div class="hiw-step-num">Step 5</div>
+            <div class="hiw-step-title">Track the Mechanic</div>
+            <div class="hiw-step-tagline">Live location &amp; ETA updates</div>
+          </div>
+          <span class="hiw-step-chevron">&#x25BC;</span>
+        </div>
+        <div class="hiw-mobile-detail">
+          <ul>
+            <li>Watch the mechanic's live position on an interactive map</li>
+            <li>Real-time status updates: En Route &rarr; Arrived &rarr; In Progress</li>
+            <li>Receive push notifications at each status change</li>
+          </ul>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="hiw-step" role="tab" aria-selected="false" aria-controls="hiwDetail" data-step="5" tabindex="0">
+          <div class="hiw-step-badge">&#x2705;</div>
+          <div class="hiw-step-text">
+            <div class="hiw-step-num">Step 6</div>
+            <div class="hiw-step-title">Get Your Vehicle Fixed</div>
+            <div class="hiw-step-tagline">Service done &mdash; rate &amp; review</div>
+          </div>
+          <span class="hiw-step-chevron">&#x25BC;</span>
+        </div>
+        <div class="hiw-mobile-detail">
+          <ul>
+            <li>Mechanic completes the repair or roadside service on-site</li>
+            <li>Transparent invoice with itemised cost breakdown</li>
+            <li>Rate the mechanic and leave a review to maintain quality</li>
+          </ul>
+        </div>
+
+      </div><!-- /hiw-steps -->
+
+      <!-- RIGHT: Detail panel (desktop only) -->
+      <div class="hiw-detail" id="hiwDetail" role="tabpanel">
+        <div class="hiw-detail-inner" id="hiwDetailInner">
+          <span class="hiw-detail-icon" id="hiwDetailIcon">&#x1F4CD;</span>
+          <div class="hiw-detail-step" id="hiwDetailStep">Step 1 of 6</div>
+          <div class="hiw-detail-title" id="hiwDetailTitle">Share Your Location</div>
+          <div class="hiw-detail-desc" id="hiwDetailDesc">Tell us exactly where you are so we can dispatch the nearest available verified mechanic as fast as possible.</div>
+          <ul class="hiw-detail-bullets" id="hiwDetailBullets">
+            <li>Allow location access or drop a pin on the map</li>
+            <li>FixRide identifies your precise position and nearby mechanics</li>
+            <li>Works even in areas with weak signals via GPS fallback</li>
+          </ul>
+          <div class="hiw-progress">
+            <div class="hiw-progress-bar"><div class="hiw-progress-fill" id="hiwProgressFill" style="width:16.6%"></div></div>
+            <div class="hiw-progress-label"><span id="hiwProgressLabel">Step 1 of 6</span><span id="hiwProgressPct">17%</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /hiw-layout -->
+  </div><!-- /hiw-inner -->
+</section>
+
+<!-- SERVICES GRID -->
+<section id="services">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="text-center reveal" style="margin-bottom:0;">
+      <div style="color:var(--primary);font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:0.5rem;">What We Fix</div>
+      <h2 style="font-family:'Poppins',sans-serif;font-size:2.25rem;font-weight:800;">Our Services</h2>
+      <p style="color:var(--text-muted);margin-top:0.75rem;max-width:520px;margin-left:auto;margin-right:auto;">From breakdowns to routine checks &mdash; every road emergency covered by verified professionals.</p>
+    </div>
+    <div class="services-grid stagger">
+      <div class="service-card"><div class="service-icon">&#x1F6A8;</div><h3 style="font-weight:700;font-size:1.05rem;margin-bottom:0.5rem;">Emergency Breakdown</h3><p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">Instant dispatch to your location when your vehicle stops unexpectedly on the road.</p></div>
+      <div class="service-card"><div class="service-icon">&#x1F6DE;</div><h3 style="font-weight:700;font-size:1.05rem;margin-bottom:0.5rem;">Flat Tyre Assistance</h3><p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">Quick tyre change or repair with certified professionals carrying the right tools.</p></div>
+      <div class="service-card"><div class="service-icon">&#x1F527;</div><h3 style="font-weight:700;font-size:1.05rem;margin-bottom:0.5rem;">Engine Diagnostics</h3><p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">Advanced on-site diagnostics to identify engine faults and recommend the right repairs.</p></div>
+      <div class="service-card"><div class="service-icon" style="background:rgba(245,158,11,0.1);">&#x26A1;</div><h3 style="font-weight:700;font-size:1.05rem;margin-bottom:0.5rem;">Battery Jump Start</h3><p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">Dead battery? Our mechanics arrive with equipment to get you moving again fast.</p></div>
+      <div class="service-card"><div class="service-icon" style="background:rgba(14,165,233,0.1);">&#x1F69B;</div><h3 style="font-weight:700;font-size:1.05rem;margin-bottom:0.5rem;">Towing Service</h3><p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">Safe, reliable towing to the nearest garage when a roadside fix is not possible.</p></div>
+      <div class="service-card"><div class="service-icon" style="background:rgba(34,197,94,0.1);">&#x1F6E2;</div><h3 style="font-weight:700;font-size:1.05rem;margin-bottom:0.5rem;">Oil &amp; Fluid Service</h3><p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">Top up or change oils, coolant, and fluids to keep your engine healthy on every drive.</p></div>
     </div>
   </div>
 </section>
 
-<style>
-  @media (max-width: 768px) {
-    .how-it-works-image { height: 300px !important; }
-    #how-it-works .grid-2 { grid-template-columns: 1fr !important; }
-    #how-it-works { padding: 4rem 1.5rem !important; }
-    #features { padding: 4rem 1.5rem !important; }
-    .cta-section { padding: 5rem 1.5rem !important; }
-  }
-</style>
-
-<!-- Features -->
-<section id="features" style="padding:5rem 2rem;background:var(--input-bg);">
+<!-- WHY CHOOSE US -->
+<section id="why-us">
   <div style="max-width:1100px;margin:0 auto;">
-    <div class="text-center mb-3">
-      <div
-        style="color:var(--primary);font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:0.5rem;">
-        Features</div>
+    <div class="text-center reveal" style="margin-bottom:0;">
+      <div style="color:var(--primary);font-weight:700;font-size:0.85rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:0.5rem;">Trust &amp; Quality</div>
       <h2 style="font-family:'Poppins',sans-serif;font-size:2.25rem;font-weight:800;">Why Choose Fix Ride?</h2>
+      <p style="color:var(--text-muted);margin-top:0.75rem;max-width:520px;margin-left:auto;margin-right:auto;">Technology, verified professionals, and real-time transparency for the best experience on the road.</p>
     </div>
-    <div class="grid-3" style="margin-top:3rem;">
-      <div class="card">
-        <div style="font-size:2rem;margin-bottom:1rem;">🎯</div>
-        <h3 style="font-weight:700;margin-bottom:0.5rem;">Nearest Mechanic Algorithm</h3>
-        <p style="color:var(--text-muted);font-size:0.875rem;">Haversine formula calculates real-world distances to
-          assign the closest available mechanic within seconds.</p>
-      </div>
-      <div class="card">
-        <div style="font-size:2rem;margin-bottom:1rem;">📡</div>
-        <h3 style="font-weight:700;margin-bottom:0.5rem;">Real-Time Tracking</h3>
-        <p style="color:var(--text-muted);font-size:0.875rem;">Follow your booking live: Pending → Accepted → En Route →
-          Arrived → Completed status updates.</p>
-      </div>
-      <div class="card">
-        <div style="font-size:2rem;margin-bottom:1rem;">🔒</div>
-        <h3 style="font-weight:700;margin-bottom:0.5rem;">Verified Mechanics</h3>
-        <p style="color:var(--text-muted);font-size:0.875rem;">Every mechanic is manually granted access by our team with ID
-          verification and certification checks.</p>
-      </div>
-      <div class="card">
-        <div style="font-size:2rem;margin-bottom:1rem;">💬</div>
-        <h3 style="font-weight:700;margin-bottom:0.5rem;">In-App Chat</h3>
-        <p style="color:var(--text-muted);font-size:0.875rem;">Communicate directly with your mechanic through our
-          built-in messaging system.</p>
-      </div>
-      <div class="card">
-        <div style="font-size:2rem;margin-bottom:1rem;">🤖</div>
-        <h3 style="font-weight:700;margin-bottom:0.5rem;">AI Assistant</h3>
-        <p style="color:var(--text-muted);font-size:0.875rem;">Rule-based chatbot helps with FAQs, booking assistance,
-          and basic vehicle troubleshooting tips.</p>
-      </div>
-      <div class="card">
-        <div style="font-size:2rem;margin-bottom:1rem;">⭐</div>
-        <h3 style="font-weight:700;margin-bottom:0.5rem;">Ratings & Reviews</h3>
-        <p style="color:var(--text-muted);font-size:0.875rem;">Rate and review your mechanic after each service to
-          maintain quality and accountability.</p>
-      </div>
+    <div class="trust-grid stagger">
+      <div class="trust-item"><div class="trust-icon" style="background:rgba(249,115,22,0.12);">&#x26A1;</div><div><h4 style="font-weight:700;margin-bottom:0.35rem;">Under 15-Min Response</h4><p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">Geographically matched mechanics so the nearest one reaches you in minutes, not hours.</p></div></div>
+      <div class="trust-item"><div class="trust-icon" style="background:rgba(34,197,94,0.12);">&#x1F512;</div><div><h4 style="font-weight:700;margin-bottom:0.35rem;">ID-Verified Mechanics</h4><p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">Every mechanic is manually verified with ID and certification checks by our team.</p></div></div>
+      <div class="trust-item"><div class="trust-icon" style="background:rgba(14,165,233,0.12);">&#x1F4B3;</div><div><h4 style="font-weight:700;margin-bottom:0.35rem;">Transparent Pricing</h4><p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">No hidden fees, no surprises. You see the quote before any work begins.</p></div></div>
+      <div class="trust-item"><div class="trust-icon" style="background:rgba(99,102,241,0.12);">&#x1F550;</div><div><h4 style="font-weight:700;margin-bottom:0.35rem;">24 / 7 Availability</h4><p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">Whether it's 3 AM or a public holiday, Fix Ride is always on and ready to help.</p></div></div>
+      <div class="trust-item"><div class="trust-icon" style="background:rgba(249,115,22,0.12);">&#x1F4E1;</div><div><h4 style="font-weight:700;margin-bottom:0.35rem;">Real-Time Tracking</h4><p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">Live updates: Accepted to En Route to Arrived to Completed. No guessing games.</p></div></div>
+      <div class="trust-item"><div class="trust-icon" style="background:rgba(34,197,94,0.12);">&#x1F91D;</div><div><h4 style="font-weight:700;margin-bottom:0.35rem;">Rated &amp; Reviewed</h4><p style="color:var(--text-muted);font-size:0.85rem;line-height:1.65;">Rate your mechanic after every job. High accountability keeps quality consistently high.</p></div></div>
     </div>
   </div>
 </section>
 
 <!-- CTA -->
 <section class="cta-section">
-  <div style="position:absolute;inset:0;background:linear-gradient(rgba(10,15,30,0.8), rgba(10,15,30,0.9));"></div>
-  <div style="max-width:600px;margin:0 auto;position:relative;z-index:1;">
-    <h2 style="font-family:'Poppins',sans-serif;font-size:2.5rem;font-weight:800;color:white;margin-bottom:1rem;">Ready
-      to Get Started?</h2>
-    <p style="color:#cbd5e1;font-size:1.05rem;margin-bottom:2rem;">Join thousands of customers who trust Fix Ride for
-      all their vehicle repair needs.</p>
+  <div class="cta-orb" style="width:420px;height:420px;background:radial-gradient(circle,rgba(249,115,22,0.09)0%,transparent 65%);top:-110px;left:-90px;animation-duration:15s;"></div>
+  <div class="cta-orb" style="width:320px;height:320px;background:radial-gradient(circle,rgba(14,165,233,0.09)0%,transparent 65%);bottom:-90px;right:-70px;animation-duration:19s;animation-delay:4s;"></div>
+  <div class="cta-orb" style="width:180px;height:180px;background:radial-gradient(circle,rgba(99,102,241,0.07)0%,transparent 65%);top:40%;right:20%;animation-duration:12s;animation-delay:2s;"></div>
+  <div style="max-width:620px;margin:0 auto;position:relative;z-index:1;" class="reveal">
+    <h2 style="font-family:'Poppins',sans-serif;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;color:white;margin-bottom:1rem;">Ready to Get Started?</h2>
+    <p style="color:#94a3b8;font-size:1.05rem;margin-bottom:2.25rem;line-height:1.7;">Join thousands of customers who trust Fix Ride for all their vehicle repair needs. Help is always just a tap away.</p>
     <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
       <a href="/auth/register/" class="btn btn-primary btn-lg">Book Your First Service</a>
-      <a href="/auth/register/?role=mechanic" class="btn btn-secondary btn-lg"
-        style="color:white;border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.05);">Join as a Mechanic</a>
+      <a href="/auth/register/?role=mechanic" class="btn btn-secondary btn-lg" style="color:white;border-color:rgba(255,255,255,0.25);background:rgba(255,255,255,0.06);">Join as a Mechanic</a>
     </div>
   </div>
 </section>
 
-<!-- Footer -->
-<footer style="background:var(--bg-sidebar);color:var(--text-muted);padding:3rem 2rem;text-align:center;">
-  <div
-    style="font-family:'Poppins',sans-serif;font-size:1.25rem;font-weight:800;color:var(--text);margin-bottom:0.5rem;">
-    🔧 Fix Ride
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <div style="font-family:'Poppins',sans-serif;font-size:1.3rem;font-weight:800;color:var(--text);display:flex;align-items:center;gap:0.5rem;">&#x1F527; <span style="color:var(--primary);">Fix</span>Ride</div>
+      <p style="color:var(--text-muted);font-size:0.875rem;line-height:1.75;margin-top:0.75rem;max-width:260px;">On-demand roadside assistance connecting drivers with verified mechanics &mdash; fast, safe, and transparent.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Quick Links</div>
+      <ul class="footer-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#why-us">Why Fix Ride</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Account</div>
+      <ul class="footer-links">
+        <li><a href="/auth/login/">Sign In</a></li>
+        <li><a href="/auth/register/">Register</a></li>
+        <li><a href="/auth/register/?role=mechanic">Join as Mechanic</a></li>
+        <li><a href="/sos/">SOS Emergency</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <ul class="footer-links">
+        <li><a href="mailto:support@fixride.in">support@fixride.in</a></li>
+        <li><a href="tel:+919999999999">+91 99999 99999</a></li>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
   </div>
-  <p style="font-size:0.85rem;">© 2026 Fix Ride. All rights reserved.</p>
+  <div class="footer-bottom">
+    <span>&copy; 2026 Fix Ride. All rights reserved.</span>
+    <span>Made with &#x2764; for every driver on the road</span>
+  </div>
 </footer>
+
+<!-- SCRIPTS -->
+<script>
+(function(){
+  'use strict';
+
+  /* 1. CANVAS — particles + GPS routes + road dashes */
+  (function initCanvas(){
+    if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    var canvas=document.getElementById('hero-canvas');
+    if(!canvas)return;
+    var ctx=canvas.getContext('2d');
+    function isDark(){return document.documentElement.getAttribute('data-theme')!=='light';}
+    function palette(){
+      return isDark()
+        ?{particle:'rgba(249,115,22,',route:'rgba(14,165,233,',gps:'rgba(99,102,241,',road:'rgba(255,255,255,'}
+        :{particle:'rgba(249,115,22,',route:'rgba(14,165,233,',gps:'rgba(99,102,241,',road:'rgba(30,30,80,'};
+    }
+    function resize(){var h=canvas.parentElement;canvas.width=h.offsetWidth;canvas.height=h.offsetHeight;}
+    resize();
+    var ro=new ResizeObserver(resize);ro.observe(canvas.parentElement);
+    function rnd(a,b){return a+Math.random()*(b-a);}
+    var particles=[];for(var i=0;i<38;i++){particles.push({x:Math.random(),y:Math.random(),r:rnd(1.2,3.6),vx:(Math.random()-.5)*.00018,vy:(Math.random()-.5)*.00018,life:Math.random()*Math.PI*2,speed:rnd(.006,.018),type:Math.floor(Math.random()*3)});}
+    var nodes=[];for(var j=0;j<6;j++){nodes.push({x:rnd(.05,.95),y:rnd(.05,.95),vx:(Math.random()-.5)*.00006,vy:(Math.random()-.5)*.00006,pulse:Math.random()*Math.PI*2});}
+    function buildEdges(){var e=[];for(var a=0;a<nodes.length;a++){var d=[];for(var b=0;b<nodes.length;b++){if(a!==b){var dx=nodes[a].x-nodes[b].x,dy=nodes[a].y-nodes[b].y;d.push({j:b,dist:dx*dx+dy*dy});}}d.sort(function(x,y){return x.dist-y.dist;});for(var k=0;k<2;k++){var key=Math.min(a,d[k].j)+'-'+Math.max(a,d[k].j);if(!e.find(function(x){return x.key===key;})){e.push({key:key,a:a,b:d[k].j,dash:Math.random()*100,speed:rnd(.3,.8)});}}}return e;}
+    var edges=buildEdges();
+    var roads=[];for(var r=0;r<5;r++){var angle=Math.random()<.5?Math.random()*.15:Math.PI*.45+Math.random()*.15;roads.push({x:Math.random(),y:Math.random(),angle:angle,len:rnd(.12,.3),speed:rnd(.00006,.00014),dashOffset:0});}
+    var raf;
+    function draw(){
+      raf=requestAnimationFrame(draw);
+      var W=canvas.width,H=canvas.height;if(!W||!H)return;
+      ctx.clearRect(0,0,W,H);
+      var pal=palette();
+      for(var ri=0;ri<roads.length;ri++){var road=roads[ri];road.x+=Math.cos(road.angle)*road.speed;road.y+=Math.sin(road.angle)*road.speed;if(road.x>1.2)road.x=-.2;if(road.y>1.2)road.y=-.2;road.dashOffset+=.5;ctx.save();ctx.strokeStyle=pal.road+'0.08)';ctx.lineWidth=1.5;ctx.setLineDash([12,10]);ctx.lineDashOffset=-road.dashOffset;ctx.beginPath();ctx.moveTo(road.x*W,road.y*H);ctx.lineTo(road.x*W+Math.cos(road.angle)*road.len*W,road.y*H+Math.sin(road.angle)*road.len*H);ctx.stroke();ctx.setLineDash([]);ctx.restore();}
+      for(var ni=0;ni<nodes.length;ni++){var n=nodes[ni];n.x+=n.vx;n.y+=n.vy;if(n.x<.02||n.x>.98)n.vx*=-1;if(n.y<.02||n.y>.98)n.vy*=-1;n.pulse+=.018;}
+      for(var ei=0;ei<edges.length;ei++){var e=edges[ei];var na=nodes[e.a],nb=nodes[e.b];e.dash+=e.speed;ctx.save();ctx.strokeStyle=pal.route+'0.18)';ctx.lineWidth=1.2;ctx.setLineDash([8,14]);ctx.lineDashOffset=-e.dash;ctx.beginPath();ctx.moveTo(na.x*W,na.y*H);ctx.lineTo(nb.x*W,nb.y*H);ctx.stroke();ctx.setLineDash([]);ctx.restore();}
+      for(var nj=0;nj<nodes.length;nj++){var nn=nodes[nj];var nx=nn.x*W,ny=nn.y*H,pf=.7+.3*Math.sin(nn.pulse);var rr=(5+4*Math.sin(nn.pulse))*pf;var grd=ctx.createRadialGradient(nx,ny,0,nx,ny,rr*3);grd.addColorStop(0,pal.gps+(0.22*pf)+')');grd.addColorStop(1,pal.gps+'0)');ctx.beginPath();ctx.arc(nx,ny,rr*3,0,Math.PI*2);ctx.fillStyle=grd;ctx.fill();ctx.beginPath();ctx.arc(nx,ny,2.5*pf,0,Math.PI*2);ctx.fillStyle=pal.gps+(0.65*pf)+')';ctx.fill();}
+      for(var pi=0;pi<particles.length;pi++){var p=particles[pi];p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=1;if(p.x>1)p.x=0;if(p.y<0)p.y=1;if(p.y>1)p.y=0;p.life+=p.speed;var alpha=.15+.35*(.5+.5*Math.sin(p.life));var radius=p.r*(.8+.2*Math.sin(p.life*1.3));var col=p.type===0?pal.particle:p.type===1?pal.route:pal.gps;var px=p.x*W,py=p.y*H;var pgrd=ctx.createRadialGradient(px,py,0,px,py,radius*5);pgrd.addColorStop(0,col+alpha+')');pgrd.addColorStop(.4,col+(alpha*.4)+')');pgrd.addColorStop(1,col+'0)');ctx.beginPath();ctx.arc(px,py,radius*5,0,Math.PI*2);ctx.fillStyle=pgrd;ctx.fill();ctx.beginPath();ctx.arc(px,py,radius*.6,0,Math.PI*2);ctx.fillStyle=col+Math.min(alpha*2.5,.8)+')';ctx.fill();}
+    }
+    raf=requestAnimationFrame(draw);
+    window.addEventListener('beforeunload',function(){cancelAnimationFrame(raf);});
+  })();
+
+  /* 2. MOUSE BLOB */
+  (function initBlob(){
+    if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    var blob=document.getElementById('hero-blob');
+    var hero=document.getElementById('home');
+    if(!blob||!hero)return;
+    hero.addEventListener('mousemove',function(e){
+      var rect=hero.getBoundingClientRect();
+      blob.style.left=(e.clientX-rect.left)+'px';
+      blob.style.top=(e.clientY-rect.top)+'px';
+    },{passive:true});
+  })();
+
+  /* 3. PARALLAX SCROLL */
+  (function initParallax(){
+    if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    var circles=document.querySelectorAll('.hero-float-circle');
+    var scrollInd=document.getElementById('scroll-ind');
+    window.addEventListener('scroll',function(){
+      var s=window.scrollY;
+      circles.forEach(function(c,i){c.style.transform='translateY('+(s*(0.04+i*0.015))+'px)';});
+      if(scrollInd)scrollInd.style.opacity=Math.max(0,1-s/220);
+    },{passive:true});
+  })();
+
+  /* 4. REVEAL via IntersectionObserver */
+  (function initReveal(){
+    if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    var observer=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}
+      });
+    },{threshold:0.10,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.reveal,.stagger').forEach(function(el){observer.observe(el);});
+    requestAnimationFrame(function(){
+      document.querySelectorAll('.hero .reveal').forEach(function(el){setTimeout(function(){el.classList.add('visible');},80);});
+    });
+  })();
+
+  /* 5. HOW-IT-WORKS interactive stepper */
+  (function initStepper(){
+    var STEPS = [
+      {
+        icon:'&#x1F4CD;', title:'Share Your Location',
+        desc:'Tell us exactly where you are so we can dispatch the nearest available verified mechanic as fast as possible.',
+        bullets:['Allow location access or drop a pin on the map','FixRide identifies your precise position and nearby mechanics','Works even in areas with weak signals via GPS fallback']
+      },
+      {
+        icon:'&#x1F527;', title:'Describe the Issue',
+        desc:'Explain what is wrong with your vehicle using text, voice input, or our AI-powered chatbot assistant.',
+        bullets:['Type the problem in plain language or use voice input','The built-in AI chatbot guides you with follow-up questions','Attach photos of the issue for faster diagnosis']
+      },
+      {
+        icon:'&#x1F916;', title:'AI Finds the Right Help',
+        desc:'Our AI analyses your problem and intelligently matches you with the best-suited mechanic available nearby.',
+        bullets:['AI classifies the service type needed from your description','Filters mechanics by skill set, availability, and proximity','Recommends the best match with estimated arrival time']
+      },
+      {
+        icon:'&#x1F477;', title:'Connect With a Verified Mechanic',
+        desc:'View profiles of nearby verified mechanics with real ratings, distance, and live availability before confirming.',
+        bullets:['View mechanic profile: rating, certifications, and experience','See real distance and estimated arrival time before confirming','Every mechanic is ID-verified and manually approved by our team']
+      },
+      {
+        icon:'&#x1F4E1;', title:'Track the Mechanic',
+        desc:'Once confirmed, watch the mechanic travel to you in real time on an interactive map with live ETA updates.',
+        bullets:['Watch the mechanic live position on an interactive map','Real-time status: En Route \u2192 Arrived \u2192 In Progress','Receive notifications at each status change']
+      },
+      {
+        icon:'&#x2705;', title:'Get Your Vehicle Fixed',
+        desc:'The mechanic arrives and provides the required service on-site. Review the itemised invoice and leave a rating.',
+        bullets:['Mechanic completes the repair or roadside service on-site','Transparent invoice with itemised cost breakdown','Rate the mechanic and leave a review to maintain quality']
+      }
+    ];
+
+    var steps = document.querySelectorAll('.hiw-step');
+    if(!steps.length) return;
+    var detailInner  = document.getElementById('hiwDetailInner');
+    var detailIcon   = document.getElementById('hiwDetailIcon');
+    var detailStep   = document.getElementById('hiwDetailStep');
+    var detailTitle  = document.getElementById('hiwDetailTitle');
+    var detailDesc   = document.getElementById('hiwDetailDesc');
+    var detailBullets= document.getElementById('hiwDetailBullets');
+    var progressFill = document.getElementById('hiwProgressFill');
+    var progressLabel= document.getElementById('hiwProgressLabel');
+    var progressPct  = document.getElementById('hiwProgressPct');
+    var current = 0;
+
+    function activate(idx){
+      if(idx === current && steps[idx].classList.contains('active')) return;
+      // Update step tabs
+      steps.forEach(function(s,i){
+        s.classList.toggle('active', i===idx);
+        s.setAttribute('aria-selected', i===idx ? 'true':'false');
+      });
+      current = idx;
+      var d = STEPS[idx];
+      // Animate detail panel in
+      if(detailInner){
+        detailInner.style.animation='none';
+        void detailInner.offsetWidth; // reflow
+        detailInner.style.animation='';
+        if(detailIcon)  detailIcon.innerHTML  = d.icon;
+        if(detailStep)  detailStep.textContent = 'Step '+(idx+1)+' of 6';
+        if(detailTitle) detailTitle.textContent= d.title;
+        if(detailDesc)  detailDesc.textContent = d.desc;
+        if(detailBullets){
+          detailBullets.innerHTML='';
+          d.bullets.forEach(function(b){var li=document.createElement('li');li.textContent=b;detailBullets.appendChild(li);});
+        }
+        var pct = Math.round(((idx+1)/6)*100);
+        if(progressFill)  progressFill.style.width = pct+'%';
+        if(progressLabel) progressLabel.textContent = 'Step '+(idx+1)+' of 6';
+        if(progressPct)   progressPct.textContent   = pct+'%';
+      }
+    }
+
+    steps.forEach(function(step, idx){
+      step.addEventListener('click', function(){ activate(idx); });
+      step.addEventListener('keydown', function(e){
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(idx);}
+        if(e.key==='ArrowDown'){e.preventDefault();activate(Math.min(idx+1,steps.length-1));}
+        if(e.key==='ArrowUp'){e.preventDefault();activate(Math.max(idx-1,0));}
+      });
+    });
+
+    // Auto-cycle on desktop (pauses on hover)
+    var autoCycle;
+    var hiwLayout = document.querySelector('.hiw-layout');
+    function startCycle(){ autoCycle = setInterval(function(){ activate((current+1)%6); }, 4500); }
+    function stopCycle(){ clearInterval(autoCycle); }
+    if(hiwLayout && !window.matchMedia('(prefers-reduced-motion:reduce)').matches){
+      startCycle();
+      hiwLayout.addEventListener('mouseenter', stopCycle);
+      hiwLayout.addEventListener('mouseleave', startCycle);
+      hiwLayout.addEventListener('touchstart', stopCycle, {passive:true});
+    }
+  })();
+
+})();
+</script>
+
 {% endblock %}

@@ -133,13 +133,16 @@ function showSection(name) {
   const btn = document.getElementById('nav-' + name);
   if (btn) btn.classList.add('active');
   
-  // Fix for partial map loading
-  setTimeout(() => {
+  // Fix for partial map loading - invalidate at start and after animation completes
+  const invalidate = () => {
     if (typeof map !== 'undefined' && map) map.invalidateSize();
     if (typeof statusMap !== 'undefined' && statusMap) statusMap.invalidateSize();
     if (typeof mechMap !== 'undefined' && mechMap) mechMap.invalidateSize();
     if (typeof towMap !== 'undefined' && towMap) towMap.invalidateSize();
-  }, 100);
+  };
+  
+  setTimeout(invalidate, 100);
+  setTimeout(invalidate, 450);
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -184,8 +187,83 @@ function detectLangFromText(text) {
 }
 
 // ── Widget open/close ───────────────────────────────────────
-document.getElementById('chatbotToggle')?.addEventListener('click', () => {
-  document.getElementById('chatbotWindow').classList.toggle('open');
+window.closeChatbot = function(e) {
+  if (e && typeof e.stopPropagation === 'function') {
+    e.stopPropagation();
+  }
+  const win = document.getElementById('chatbotWindow');
+  if (win) {
+    win.classList.remove('open');
+    win.style.setProperty('display', 'none', 'important');
+    win.style.setProperty('visibility', 'hidden', 'important');
+  }
+  // Stop speaking immediately and cancel all queued speech responses
+  try {
+    window.stopSpeaking();
+  } catch (err) {
+    console.warn('Speech cancellation error:', err);
+  }
+  // Also stop mic recording if listening
+  try {
+    if (typeof window.stopVoiceInput === 'function') {
+      window.stopVoiceInput();
+    }
+  } catch (err) {
+    console.warn('Mic stop error:', err);
+  }
+};
+
+window.openChatbot = function(e) {
+  if (e && typeof e.stopPropagation === 'function') {
+    e.stopPropagation();
+  }
+  const win = document.getElementById('chatbotWindow');
+  if (win) {
+    // Start fresh: cancel any legacy speaking state before opening
+    try {
+      window.stopSpeaking();
+    } catch (err) {}
+    win.classList.add('open');
+    win.style.setProperty('display', 'flex', 'important');
+    win.style.setProperty('visibility', 'visible', 'important');
+  }
+};
+
+window.toggleChatbot = function(e) {
+  if (e && typeof e.stopPropagation === 'function') {
+    e.stopPropagation();
+  }
+  const win = document.getElementById('chatbotWindow');
+  if (!win) return;
+  const isOpen = win.classList.contains('open') || win.style.display === 'flex';
+  if (isOpen) {
+    window.closeChatbot(e);
+  } else {
+    window.openChatbot(e);
+  }
+};
+
+// Close chatbot when pressing ESC key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const win = document.getElementById('chatbotWindow');
+    if (win && (win.classList.contains('open') || win.style.display === 'flex')) {
+      window.closeChatbot(e);
+    }
+  }
+});
+
+// Close chatbot when clicking outside the window
+document.addEventListener('click', (e) => {
+  const win = document.getElementById('chatbotWindow');
+  if (win && (win.classList.contains('open') || win.style.display === 'flex')) {
+    const isClickInsideWin = win.contains(e.target);
+    const isClickToggleBtn = !!e.target.closest('#chatbotToggle');
+    const isClickCloseBtn = !!e.target.closest('#chatbotCloseBtn');
+    if (!isClickInsideWin && !isClickToggleBtn && !isClickCloseBtn) {
+      window.closeChatbot(e);
+    }
+  }
 });
 
 // ── Automatic language state ────────────────────────────────
@@ -216,6 +294,17 @@ async function sendChatbotMsg() {
   const msg = input.value.trim();
   if (!msg) return;
   input.value = '';
+
+  // Handle typed exit commands
+  const lowerMsg = msg.toLowerCase();
+  if (['close', 'exit', 'quit', 'bye', 'close chat'].includes(lowerMsg)) {
+    appendChatbotMsg(msg, 'sent');
+    appendChatbotMsg('Goodbye! Closing chatbot window...', 'received', currentLang);
+    setTimeout(() => {
+      window.closeChatbot();
+    }, 1000);
+    return;
+  }
 
   // Auto-detect language from what the user typed and switch immediately
   const typedLang = detectLangFromText(msg);
@@ -271,8 +360,9 @@ function appendChatbotMsg(text, type, lang = 'en') {
     container.appendChild(div);
     container.scrollTop = container.scrollHeight;
 
-    // Auto-speak new AI responses in the detected/selected language
-    if (window.speechSynthesis && autoSpeak) {
+    // Auto-speak new AI responses in the detected/selected language ONLY if window is open
+    const chatbotWin = document.getElementById('chatbotWindow');
+    if (window.speechSynthesis && autoSpeak && chatbotWin && chatbotWin.classList.contains('open')) {
       const speakerBtn = div.querySelector('.speaker-btn');
       window.speakText(text, speakerBtn, lang);
     }
@@ -301,8 +391,14 @@ function pickVoice(lang) {
 window.speakText = function (text, speakerBtn, lang = 'en') {
   if (!window.speechSynthesis) return;
 
-  // Cancel any active speech
+  // Cancel any active speech or speech queue first
   window.stopSpeaking();
+
+  // Guard: if auto-triggered (no speakerBtn passed) and window is closed, do not start TTS
+  const chatbotWin = document.getElementById('chatbotWindow');
+  if (!speakerBtn && chatbotWin && !chatbotWin.classList.contains('open')) {
+    return;
+  }
 
   // Strip common emoji so TTS doesn't read them as "emoji name"
   const cleanText = text.replace(/[\u{1F300}-\u{1FFFF}]/gu, '').trim();
@@ -332,7 +428,13 @@ window.speakText = function (text, speakerBtn, lang = 'en') {
 };
 
 window.stopSpeaking = function () {
-  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  if (currentUtterance) {
+    currentUtterance.onend = null;
+    currentUtterance.onerror = null;
+  }
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
   _resetTTSState();
 };
 
@@ -342,6 +444,7 @@ function _resetTTSState() {
     activeSpeakerBtn.classList.remove('speaking');
     activeSpeakerBtn = null;
   }
+  document.querySelectorAll('.speaker-btn.speaking').forEach(btn => btn.classList.remove('speaking'));
   const ss = document.getElementById('speakingStatus');
   if (ss) ss.style.display = 'none';
   updatePauseBtn();
@@ -510,9 +613,16 @@ document.addEventListener('DOMContentLoaded', function initVoiceAssistant() {
   }
   updatePauseBtn();
 
-  // If TTS not available, hide all speaker buttons
-  if (!window.speechSynthesis) {
-    document.querySelectorAll('.speaker-btn').forEach(b => b.style.display = 'none');
+  // Bind explicit click & pointerdown handlers to Close button for instant single-click response
+  const closeBtn = document.getElementById('chatbotCloseBtn');
+  if (closeBtn) {
+    const handleClose = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      window.closeChatbot(e);
+    };
+    closeBtn.addEventListener('click', handleClose);
+    closeBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
   }
 
 }); // end DOMContentLoaded → initVoiceAssistant
